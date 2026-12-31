@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学员管理 · 知跃课堂管理端</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .detail-dl { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--border-admin); font-size: 14px; }
+    .detail-dl b { color: var(--ink); text-align: right; }
+    .detail-title { margin: 18px 0 8px; font-size: 14px; }
+  </style>
+</head>
+<body data-surface="admin" data-page="students">
+<main class="app-content">
+  <div class="page-head">
+    <div><h1>学员管理</h1><p id="sub">全部注册学员 · 可调整账号状态</p></div>
+    <div class="row"><button type="button" class="btn btn-primary" id="btn-add"><span data-icon="plus"></span>新增学员</button></div>
+  </div>
+  <div class="filters">
+    <div class="search-box"><input class="input" id="kw" type="search" placeholder="昵称 / 姓名 / 手机号 / 邮箱" aria-label="搜索学员"></div>
+    <select class="select" id="level" aria-label="等级筛选">
+      <option value="all">全部等级</option>
+      <option value="普通">普通</option>
+      <option value="会员">会员</option>
+      <option value="VIP">VIP</option>
+    </select>
+    <span class="spacer"></span>
+    <span class="muted" id="count"></span>
+  </div>
+  <div class="table-wrap reveal" style="--i: 1" id="wrap"></div>
+  <div class="pagination" id="pagination"></div>
+</main>
+
+<script src="../icons.js"></script>
+<script src="../mock.js"></script>
+<script src="../state.js"></script>
+<script src="../api.js"></script>
+<script src="../shell.js"></script>
+<script>
+  /* 学员管理：检索 / 等级筛选、启停开关、详情抽屉（含购课记录） */
+  const query = { keyword: '', level: 'all', page: 1, pageSize: 10 };
+  let list = [];
+  const $wrap = document.getElementById('wrap');
+  document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon, 16)));
+  document.querySelector('.search-box').insertAdjacentHTML('afterbegin', icon('search', 18));
+  const dl = rows => rows.map(([k, v]) => `<div class="detail-dl"><span class="muted">${k}</span><b>${v}</b></div>`).join('');
+
+  function rowHtml(s) {
+    return `<tr>
+      <td><div class="cell-person">${ui.avatar(s.nickname, 28)}<div><span class="cell-main">${esc(s.nickname)}</span><span class="cell-sub">${esc(s.realName)} · ${esc(s.email)}</span></div></div></td>
+      <td class="mono">${s.phone}</td>
+      <td>${ui.studentLevelTag(s.level)}</td>
+      <td class="num">${s.coursesCount}</td>
+      <td class="num">${fmt.money(s.totalSpent)}</td>
+      <td class="hint">${fmt.date(s.lastActiveAt, true)}</td>
+      <td>${s.status === 'active' ? '<span class="tag tag--green">正常</span>' : '<span class="tag tag--red">已停用</span>'}<label class="switch" style="margin-top:6px"><input type="checkbox" data-status="${s.id}" ${s.status === 'active' ? 'checked' : ''} aria-label="启用 / 停用"><span></span></label></td>
+      <td><div class="actions"><button type="button" class="icon-btn" data-view="${s.id}" title="查看详情" aria-label="查看详情">${icon('eye', 16)}</button></div></td>
+    </tr>`;
+  }
+
+  async function load() {
+    $wrap.innerHTML = ui.skeletonRows(6, 7);
+    const res = await api.adminListStudents(query);   // GET /api/admin/students
+    list = res.data.list;
+    const head = '<thead><tr><th>学员</th><th>手机号</th><th>等级</th><th class="num">已购课程</th><th class="num">累计消费</th><th>最近活跃</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>';
+    $wrap.innerHTML = list.length
+      ? `<table class="table">${head}<tbody>${list.map(rowHtml).join('')}</tbody></table>`
+      : `<table class="table">${head}</table>${ui.emptyState({ icon: 'search-x', title: '没有匹配的学员', text: '换个关键词或等级试试。', action: '<button type="button" class="btn btn-primary btn-sm" id="btn-clear">清除筛选</button>' })}`;
+    document.getElementById('count').textContent = `共 ${res.data.total} 人`;
+    document.getElementById('sub').textContent = `全部注册学员 · 共 ${res.data.total} 人，可调整账号状态`;
+    bind();
+    ui.pagination(document.getElementById('pagination'), { total: res.data.total, page: query.page, pageSize: query.pageSize, onChange: p => { query.page = p; load(); } });
+  }
+
+  async function openDetail(id) {
+    const d = (await api.adminGetStudent(id)).data;   // GET /api/admin/students/:id
+    if (!d) return ui.toast('学员不存在', 'error');
+    ui.drawer({
+      title: '学员详情', width: 520,
+      body: `<div class="row" style="margin-bottom:8px">${ui.avatar(d.nickname, 56)}<div><div class="strong" style="font-size:18px">${esc(d.nickname)} ${ui.studentLevelTag(d.level)}</div><div class="hint">${esc(d.realName)} · 注册于 ${fmt.date(d.registeredAt)}</div></div></div>
+        ${dl([['手机号', esc(d.phone)], ['邮箱', esc(d.email)], ['最近活跃', fmt.date(d.lastActiveAt, true)], ['已购课程', `${d.coursesCount} 门`], ['累计消费', fmt.money(d.totalSpent)], ['账号状态', d.status === 'active' ? '<span class="text-green">正常</span>' : '<span class="text-red">已停用</span>']])}
+        <h4 class="detail-title">购课记录 <span class="hint">(${d.orders.length})</span></h4>
+        ${d.orders.length ? d.orders.map(o => `<div class="row" style="gap:12px;padding:10px 0;border-bottom:1px dashed var(--border-admin)">${ui.cover(o.course, { size: 'sm', sticker: false })}<div style="flex:1;min-width:0"><div class="strong" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.course.title)}</div><div class="hint mono">${o.id} · ${fmt.date(o.createdAt, true)}</div></div><div style="text-align:right"><div class="mono strong">${fmt.money(o.amount)}</div>${ui.statusTag(o.status)}</div></div>`).join('') : '<p class="muted" style="padding:12px 0">暂无购课记录</p>'}`,
+      footer: `<button type="button" class="btn btn-ghost" data-close>关闭</button>`,
+    });
+  }
+
+  function bind() {
+    const clear = document.getElementById('btn-clear');
+    if (clear) clear.addEventListener('click', () => { query.keyword = ''; query.level = 'all'; document.getElementById('kw').value = ''; document.getElementById('level').value = 'all'; query.page = 1; load(); });
+    $wrap.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => openDetail(Number(b.dataset.view))));
+    $wrap.querySelectorAll('[data-status]').forEach(cb => cb.addEventListener('change', async () => {
+      const s = list.find(x => x.id === Number(cb.dataset.status));
+      const next = cb.checked, verb = next ? '启用' : '停用';
+      const ok = await ui.confirm({ title: `确认${verb}学员`, message: `确认${verb}学员「${esc(s.nickname)}」？${next ? '启用后该学员可正常登录学习。' : '停用后该学员将无法登录，已购课程暂时无法访问。'}`, confirmText: `确认${verb}`, danger: !next });
+      if (!ok) { cb.checked = !next; return; }
+      await api.updateStudentStatus(s.id, next ? 'active' : 'disabled');   // PUT /api/admin/students/:id/status
+      ui.toast(`已${verb}`); load();
+    }));
+  }
+
+  document.getElementById('kw').addEventListener('input', ui.debounce(e => { query.keyword = e.target.value.trim(); query.page = 1; load(); }, 300));
+  document.getElementById('level').addEventListener('change', e => { query.level = e.target.value; query.page = 1; load(); });
+  document.getElementById('btn-add').addEventListener('click', () => ui.toast('原型演示：学员由用户端注册产生，此处暂不支持手动新增', 'info'));
+  load();
+</script>
+</body>
+</html>

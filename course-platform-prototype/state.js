@@ -87,7 +87,11 @@
     },
 
     // ---- 管理端增删改补丁（刷新后保持）----
-    get patches() { return store.read('patches', { course: {}, order: {}, student: {}, removed: [], added: [], addedOrders: [] }); },
+    get patches() {
+      const p = store.read('patches', null) || { course: {}, order: {}, student: {}, removed: { course: [] }, added: [], addedOrders: [] };
+      if (Array.isArray(p.removed)) p.removed = { course: p.removed }; // 兼容旧结构
+      return p;
+    },
     patch(coll, id, data) {
       const p = this.patches;
       p[coll][id] = { ...(p[coll][id] || {}), ...data };
@@ -96,7 +100,8 @@
     addCourse(item) { const p = this.patches; p.added.unshift(item); store.write('patches', p); },
     removeCourse(id) {
       const p = this.patches;
-      if (!p.removed.includes(Number(id))) p.removed.push(Number(id));
+      const removed = p.removed.course = p.removed.course || [];
+      if (!removed.includes(Number(id))) removed.push(Number(id));   // 删除记录按集合隔离，避免误伤其它集合的同 id 数据
       p.added = p.added.filter(c => c.id !== Number(id));
       store.write('patches', p);
     },

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 知跃课堂</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* 登录页专属：仅使用 tokens */
+    .login-wrap { max-width: 960px; margin: 48px auto 64px; }
+    .login-card { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: var(--radius-xl); }
+    .login-brand { position: relative; display: flex; flex-direction: column; gap: 18px; overflow: hidden; padding: 40px; background: var(--ink); color: #B7C0CA; }
+    .login-brand > * { position: relative; }
+    .login-brand .blob { position: absolute; border-radius: 50%; }
+    .login-brand .blob--a { top: -80px; left: -60px; width: 260px; height: 260px; background: radial-gradient(circle at 35% 35%, #FFB199, var(--primary) 65%); opacity: .9; }
+    .login-brand .blob--b { right: -40px; bottom: -50px; width: 160px; height: 160px; background: radial-gradient(circle at 35% 35%, #7EDCDD, var(--secondary) 65%); }
+    .login-brand h2 { margin-top: 8px; color: #fff; font-size: 32px; line-height: 1.25; }
+    .login-brand p { font-size: 15px; }
+    .login-brand__list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; font-size: 14px; }
+    .login-brand__list li { display: flex; align-items: center; gap: 10px; }
+    .login-brand__list .icon { color: var(--accent); }
+    .login-form { padding: 40px; background: var(--surface); }
+    .login-form .tabs { margin-bottom: 20px; }
+    .login-form .checkbox { font-size: 13px; }
+    .agreement { max-width: 960px; margin: 0 auto 48px; padding: 0 8px; font-size: 12px; color: var(--text-muted); line-height: 1.8; }
+    @media (max-width: 768px) {
+      .login-card { grid-template-columns: 1fr; }
+      .login-brand { display: none; }
+      .login-form { padding: 28px 20px; }
+      .login-wrap { margin-top: 24px; }
+    }
+  </style>
+</head>
+<body data-surface="client" data-page="login">
+<main class="site-main">
+  <div class="container">
+    <div class="login-wrap">
+      <div class="card login-card reveal">
+        <div class="login-brand">
+          <span class="blob blob--a"></span><span class="blob blob--b"></span>
+          <span class="tag tag--amber" style="align-self: flex-start">新用户首单立减 20 元</span>
+          <h2>让每一次学习，<br>都向前一跃</h2>
+          <p>行业一线讲师带练的实战课程，学完就能用在工作里。</p>
+          <ul class="login-brand__list">
+            <li data-icon="badge-check">完成课程可获结业证书</li>
+            <li data-icon="headphones">助教 1 对 1 答疑，12 小时内响应</li>
+            <li data-icon="infinity">永久回看，后续更新免费</li>
+          </ul>
+        </div>
+        <div class="login-form">
+          <div class="tabs">
+            <button type="button" class="tab active" data-form="login">登录</button>
+            <button type="button" class="tab" data-form="register">注册</button>
+          </div>
+
+          <div class="card" id="logged-in" hidden style="flex-direction:row;display:none;margin-bottom:20px;padding:14px 16px;gap:12px;align-items:center;background:var(--secondary-soft);border-color:var(--secondary)"></div>
+
+          <form id="form-login" class="fieldset" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="l-phone"><em>*</em>手机号</label>
+              <input class="input" id="l-phone" name="phone" type="tel" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号">
+              <span class="form-error"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="l-code"><em>*</em>验证码</label>
+              <div class="input-group">
+                <input class="input" id="l-code" name="code" type="text" maxlength="4" inputmode="numeric" autocomplete="one-time-code" placeholder="4 位验证码">
+                <button type="button" class="btn btn-ghost sms-btn">获取验证码</button>
+              </div>
+              <span class="form-hint">演示环境验证码固定为 1234</span>
+              <span class="form-error"></span>
+            </div>
+            <label class="checkbox"><input type="checkbox" name="agree">我已阅读并同意 <a href="#agreement" style="color: var(--primary); font-weight: 600">《用户协议》</a> 和 <a href="#agreement" style="color: var(--primary); font-weight: 600">《隐私政策》</a></label>
+            <button class="btn btn-primary btn-block" type="submit">登录</button>
+          </form>
+
+          <form id="form-register" class="fieldset" hidden novalidate>
+            <div class="form-group">
+              <label class="form-label" for="r-nickname"><em>*</em>昵称</label>
+              <input class="input" id="r-nickname" name="nickname" type="text" maxlength="12" autocomplete="nickname" placeholder="给自己起一个昵称">
+              <span class="form-error"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="r-phone"><em>*</em>手机号</label>
+              <input class="input" id="r-phone" name="phone" type="tel" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号">
+              <span class="form-error"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="r-code"><em>*</em>验证码</label>
+              <div class="input-group">
+                <input class="input" id="r-code" name="code" type="text" maxlength="4" inputmode="numeric" autocomplete="one-time-code" placeholder="4 位验证码">
+                <button type="button" class="btn btn-ghost sms-btn">获取验证码</button>
+              </div>
+              <span class="form-hint">演示环境验证码固定为 1234</span>
+              <span class="form-error"></span>
+            </div>
+            <label class="checkbox"><input type="checkbox" name="agree">我已阅读并同意 <a href="#agreement" style="color: var(--primary); font-weight: 600">《用户协议》</a> 和 <a href="#agreement" style="color: var(--primary); font-weight: 600">《隐私政策》</a></label>
+            <button class="btn btn-primary btn-block" type="submit">注册并登录</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <p class="agreement" id="agreement">
+      《用户协议》与《隐私政策》（原型演示文本）：注册即表示你同意平台收集必要的账号信息用于提供课程服务，平台不会向第三方出售你的个人信息；课程内容仅限本人学习使用，未经授权不得转载。
+    </p>
+  </div>
+</main>
+
+<script src="icons.js"></script>
+<script src="mock.js"></script>
+<script src="state.js"></script>
+<script src="api.js"></script>
+<script src="shell.js"></script>
+<script>
+  /* 登录 / 注册：手机号 + 验证码（演示验证码 1234），表单校验、倒计时、登录态提示 */
+  document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon, 20)));
+
+  // Tabs
+  const $tabs = document.querySelectorAll('.tab[data-form]');
+  $tabs.forEach(t => t.addEventListener('click', () => {
+    $tabs.forEach(x => x.classList.toggle('active', x === t));
+    document.getElementById('form-login').hidden = t.dataset.form !== 'login';
+    document.getElementById('form-register').hidden = t.dataset.form !== 'register';
+  }));
+
+  // 已登录提示
+  const u = state.user;
+  if (u) {
+    const box = document.getElementById('logged-in');
+    box.hidden = false; box.style.display = 'flex';
+    box.innerHTML = `${ui.avatar(u.nickname, 40)}<div style="flex:1"><div class="strong">你已登录为 ${esc(u.nickname)}</div><div class="hint">会员等级：${esc(u.level)} · 已购 ${state.enrolled.length} 门课程</div></div><a class="btn btn-primary btn-sm" href="learn.html">进入学习中心</a><button type="button" class="btn btn-ghost btn-sm" id="btn-logout">退出登录</button>`;
+    box.querySelector('#btn-logout').addEventListener('click', async () => { await api.logout(); ui.toast('已退出登录', 'info'); setTimeout(() => location.reload(), 500); });
+  }
+
+  // 校验
+  function setError(input, msg) {
+    const g = input.closest('.form-group');
+    g.classList.toggle('has-error', !!msg);
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    const e = g.querySelector('.form-error');
+    if (e) e.innerHTML = msg ? `${icon('alert-circle', 14)} ${msg}` : '';
+  }
+  document.querySelectorAll('.input').forEach(i => i.addEventListener('input', () => setError(i, '')));
+
+  // 验证码倒计时
+  let countdown = 0, cdTimer = null;
+  const smsBtns = document.querySelectorAll('.sms-btn');
+  function startCountdown() {
+    countdown = 60;
+    smsBtns.forEach(b => { b.disabled = true; });
+    cdTimer = setInterval(() => {
+      countdown--;
+      if (countdown <= 0) { clearInterval(cdTimer); smsBtns.forEach(b => { b.disabled = false; b.textContent = '获取验证码'; }); }
+      else smsBtns.forEach(b => { b.textContent = `重新发送(${countdown}s)`; });
+    }, 1000);
+  }
+  smsBtns.forEach(btn => btn.addEventListener('click', async () => {
+    const form = btn.closest('form');
+    const phone = form.phone.value.trim();
+    if (!/^1\d{10}$/.test(phone)) return setError(form.phone, '请先输入正确的 11 位手机号');
+    btn.classList.add('is-loading'); btn.disabled = true;
+    await api.sendSms(phone);                              // POST /api/auth/sms
+    btn.classList.remove('is-loading');
+    ui.toast('验证码已发送，演示验证码为 1234');
+    startCountdown();
+  }));
+
+  // 提交
+  function handleSubmit(form, isRegister) {
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const phone = form.phone.value.trim(), code = form.code.value.trim();
+      let valid = true;
+      if (isRegister) {
+        const nick = form.nickname.value.trim();
+        if (nick.length < 2) { setError(form.nickname, '昵称至少 2 个字'); valid = false; } else setError(form.nickname, '');
+      }
+      if (!/^1\d{10}$/.test(phone)) { setError(form.phone, '请输入 11 位手机号'); valid = false; } else setError(form.phone, '');
+      if (!/^\d{4}$/.test(code)) { setError(form.code, '请输入 4 位验证码'); valid = false; } else setError(form.code, '');
+      if (!form.agree.checked) { ui.toast('请先阅读并同意用户协议与隐私政策', 'error'); valid = false; }
+      if (!valid) return;
+      const btn = form.querySelector('[type="submit"]');
+      btn.classList.add('is-loading'); btn.disabled = true;
+      const res = await api.login({ phone, code });         // POST /api/auth/login
+      btn.classList.remove('is-loading'); btn.disabled = false;
+      if (res.code !== 0) { setError(form.code, res.message); return ui.toast(res.message, 'error'); }
+      ui.toast(isRegister ? `注册成功，欢迎 ${res.data.user.nickname}` : `欢迎回来，${res.data.user.nickname}`);
+      setTimeout(() => { location.href = 'learn.html'; }, 800);
+    });
+  }
+  handleSubmit(document.getElementById('form-login'), false);
+  handleSubmit(document.getElementById('form-register'), true);
+</script>
+</body>
+</html>

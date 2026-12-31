@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>订单管理 · 知跃课堂管理端</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .detail-dl { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--border-admin); font-size: 14px; }
+    .detail-dl b { color: var(--ink); text-align: right; }
+    .detail-title { margin: 16px 0 4px; font-size: 14px; }
+  </style>
+</head>
+<body data-surface="admin" data-page="orders">
+<main class="app-content">
+  <div class="page-head">
+    <div><h1>订单管理</h1><p id="sub">全部学员的购课订单 · 支持检索与退款处理</p></div>
+    <div class="row"><button type="button" class="btn btn-ghost" id="btn-export"><span data-icon="download"></span>导出订单</button></div>
+  </div>
+  <div class="filters">
+    <select class="select" id="status" aria-label="状态筛选">
+      <option value="all">全部状态</option>
+      <option value="paid">已支付</option>
+      <option value="pending">待支付</option>
+      <option value="refunded">已退款</option>
+    </select>
+    <div class="search-box"><input class="input" id="kw" type="search" placeholder="订单号 / 学员昵称 / 课程名" aria-label="搜索订单"></div>
+    <span class="spacer"></span>
+    <span class="muted" id="count"></span>
+  </div>
+  <div class="table-wrap reveal" style="--i: 1" id="wrap"></div>
+  <div class="pagination" id="pagination"></div>
+</main>
+
+<script src="../icons.js"></script>
+<script src="../mock.js"></script>
+<script src="../state.js"></script>
+<script src="../api.js"></script>
+<script src="../shell.js"></script>
+<script>
+  /* 订单管理：状态 / 关键词检索、详情弹窗、退款处理、分页 */
+  const query = { status: 'all', keyword: '', page: 1, pageSize: 10 };
+  let list = [];
+  const $wrap = document.getElementById('wrap');
+  document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon, 16)));
+  document.querySelector('.search-box').insertAdjacentHTML('afterbegin', icon('search', 18));
+
+  const dl = rows => rows.map(([k, v]) => `<div class="detail-dl"><span class="muted">${k}</span><b>${v}</b></div>`).join('');
+
+  function rowHtml(o) {
+    const s = o.student || {}, c = o.course || {};
+    return `<tr>
+      <td class="mono">${o.id}</td>
+      <td><div class="cell-person">${ui.avatar(s.nickname || '学员', 28)}<div><span class="cell-main">${esc(s.nickname || '-')}</span><span class="cell-sub">${esc(s.phone || '')}</span></div></div></td>
+      <td><span class="cell-main" style="display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;max-width:260px">${esc(c.title || '-')}</span></td>
+      <td class="num">${fmt.money(o.amount)}</td>
+      <td>${o.payMethod}</td>
+      <td>${ui.statusTag(o.status)}</td>
+      <td class="hint">${fmt.date(o.createdAt, true)}</td>
+      <td><div class="actions">
+        <button type="button" class="icon-btn" data-view="${o.id}" title="查看详情" aria-label="查看详情">${icon('eye', 16)}</button>
+        ${o.status === 'paid' ? `<button type="button" class="icon-btn icon-btn--danger" data-refund="${o.id}" title="退款" aria-label="退款">${icon('rotate-ccw', 16)}</button>` : ''}
+      </div></td>
+    </tr>`;
+  }
+
+  async function load() {
+    $wrap.innerHTML = ui.skeletonRows(6, 7);
+    const res = await api.adminListOrders(query);   // GET /api/admin/orders
+    list = res.data.list;
+    const head = '<thead><tr><th>订单号</th><th>学员</th><th>课程</th><th class="num">金额</th><th>支付方式</th><th>状态</th><th>下单时间</th><th style="text-align:right">操作</th></tr></thead>';
+    $wrap.innerHTML = list.length
+      ? `<table class="table">${head}<tbody>${list.map(rowHtml).join('')}</tbody></table>`
+      : `<table class="table">${head}</table>${ui.emptyState({ icon: 'receipt', title: '没有匹配的订单', text: '换个状态或关键词试试。', action: '<button type="button" class="btn btn-primary btn-sm" id="btn-clear">清除筛选</button>' })}`;
+    document.getElementById('count').textContent = `共 ${res.data.total} 笔`;
+    document.getElementById('sub').textContent = `全部学员的购课订单 · 共 ${res.data.total} 笔，支持检索与退款处理`;
+    bind();
+    ui.pagination(document.getElementById('pagination'), { total: res.data.total, page: query.page, pageSize: query.pageSize, onChange: p => { query.page = p; load(); } });
+  }
+
+  function openDetail(id) {
+    const o = list.find(x => x.id === id), s = o.student || {}, c = o.course || {};
+    const m = ui.modal({
+      title: '订单详情', size: 'lg',
+      body: `<div class="mono hint" style="margin-bottom:6px">${o.id}</div>
+        <div class="row row--between" style="margin-bottom:8px"><div><div class="strong" style="font-size:22px;font-family:var(--font-mono)">${fmt.money(o.amount)}</div><div class="hint">创建于 ${fmt.date(o.createdAt, true)}</div></div>${ui.statusTag(o.status)}</div>
+        <h4 class="detail-title">课程信息</h4>
+        <div class="row" style="gap:12px">${ui.cover(c, { size: 'sm', sticker: false })}<div><div class="strong">${esc(c.title || '-')}</div><div class="hint">讲师 ${esc(c.teacher ? c.teacher.name : '-')} · ${c.lessons || '-'} 节课</div></div></div>
+        <h4 class="detail-title">学员信息</h4>
+        <div class="row" style="gap:12px">${ui.avatar(s.nickname || '学员', 36)}<div><div class="strong">${esc(s.nickname || '-')}${s.level ? ' ' + ui.studentLevelTag(s.level) : ''}</div><div class="hint">${esc(s.phone || '')} · ${esc(s.email || '')}</div></div></div>
+        <h4 class="detail-title">支付信息</h4>
+        ${dl([['支付方式', o.payMethod], ['下单时间', fmt.date(o.createdAt, true)], ['支付时间', o.paidAt ? fmt.date(o.paidAt, true) : '-']])}`,
+      footer: o.status === 'paid'
+        ? `<button type="button" class="btn btn-ghost" data-close>关闭</button><button type="button" class="btn btn-danger" id="btn-refund">${icon('rotate-ccw', 16)} 发起退款</button>`
+        : `<button type="button" class="btn btn-ghost" data-close>关闭</button>${o.status === 'pending' ? '<span class="hint" style="align-self:center">待支付订单无需处理，超时将自动关闭</span>' : '<span class="hint" style="align-self:center">该订单已完成退款</span>'}`,
+    });
+    const refund = m.q('#btn-refund');
+    if (refund) refund.addEventListener('click', async () => {
+      if (!await ui.confirm({ title: '发起退款', message: `确认向 ${esc(s.nickname || '该学员')} 退款 ${fmt.money(o.amount)}？退款将按原支付路径返回。`, confirmText: '确认退款', danger: true })) return;
+      await api.adminRefundOrder(o.id);              // POST /api/admin/orders/:id/refund
+      m.close(); ui.toast('退款已处理'); load();
+    });
+  }
+
+  function bind() {
+    const clear = document.getElementById('btn-clear');
+    if (clear) clear.addEventListener('click', () => { query.keyword = ''; query.status = 'all'; document.getElementById('kw').value = ''; document.getElementById('status').value = 'all'; query.page = 1; load(); });
+    $wrap.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.view)));
+    $wrap.querySelectorAll('[data-refund]').forEach(b => b.addEventListener('click', async () => {
+      const o = list.find(x => x.id === b.dataset.refund);
+      if (!await ui.confirm({ title: '发起退款', message: `确认退款 ${fmt.money(o.amount)}（${o.id}）？退款将按原支付路径返回。`, confirmText: '确认退款', danger: true })) return;
+      await api.adminRefundOrder(o.id);               // POST /api/admin/orders/:id/refund
+      ui.toast('退款已处理'); load();
+    }));
+  }
+
+  document.getElementById('status').addEventListener('change', e => { query.status = e.target.value; query.page = 1; load(); });
+  document.getElementById('kw').addEventListener('input', ui.debounce(e => { query.keyword = e.target.value.trim(); query.page = 1; load(); }, 300));
+  document.getElementById('btn-export').addEventListener('click', () => ui.toast('订单明细已导出（原型演示）'));
+  load();
+</script>
+</body>
+</html>

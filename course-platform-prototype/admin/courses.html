@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课程管理 · 知跃课堂管理端</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .price-strike { display: block; font-size: 12px; color: var(--text-muted); text-decoration: line-through; }
+  </style>
+</head>
+<body data-surface="admin" data-page="courses">
+<main class="app-content">
+  <div class="page-head">
+    <div><h1>课程管理</h1><p id="sub">课程的新建、编辑与上下架</p></div>
+    <div class="row">
+      <a class="btn btn-ghost" href="../index.html">查看学员端</a>
+      <button type="button" class="btn btn-primary" id="btn-new"><span data-icon="plus"></span>新建课程</button>
+    </div>
+  </div>
+  <div class="filters">
+    <div class="search-box"><input class="input" id="kw" type="search" placeholder="搜索课程名称 / 讲师" aria-label="搜索课程"></div>
+    <select class="select" id="status" aria-label="状态筛选">
+      <option value="all">全部状态</option>
+      <option value="published">已上架</option>
+      <option value="unpublished">已下架</option>
+    </select>
+    <span class="spacer"></span>
+    <span class="muted" id="count"></span>
+  </div>
+  <div class="table-wrap reveal" style="--i: 1" id="wrap"></div>
+  <div class="pagination" id="pagination"></div>
+</main>
+
+<script src="../icons.js"></script>
+<script src="../mock.js"></script>
+<script src="../state.js"></script>
+<script src="../api.js"></script>
+<script src="../shell.js"></script>
+<script>
+  /* 课程管理：检索 / 上下架开关 / 新建与编辑（抽屉表单）/ 删除 */
+  const query = { keyword: '', status: 'all', page: 1, pageSize: 8 };
+  let list = [];
+  const $wrap = document.getElementById('wrap');
+  document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon, 16)));
+  document.querySelector('.search-box').insertAdjacentHTML('afterbegin', icon('search', 18));
+
+  function setError(input, msg) {
+    const g = input.closest('.form-group');
+    g.classList.toggle('has-error', !!msg);
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    const e = g.querySelector('.form-error');
+    if (e) e.innerHTML = msg ? `${icon('alert-circle', 14)} ${msg}` : '';
+  }
+  const field = (label, name, value, hint, required) => `<div class="form-group"><label class="form-label">${required ? '<em>*</em>' : ''}${label}</label><input class="input" name="${name}" type="text" value="${esc(value)}" placeholder="${hint}"><span class="form-error"></span></div>`;
+
+  function rowHtml(c) {
+    return `<tr>
+      <td><div class="cell-course">${ui.cover(c, { size: 'sm', sticker: false })}<div style="min-width:0"><span class="cell-main">${esc(c.title)}</span><span class="cell-sub">${c.category} · ${esc(c.teacher.name)}</span></div></div></td>
+      <td>${ui.levelTag(c.level)}</td>
+      <td class="num">${fmt.money(c.price)}${c.originalPrice > c.price ? `<span class="price-strike">${fmt.money(c.originalPrice)}</span>` : ''}</td>
+      <td class="num">${fmt.num(c.sales)}</td>
+      <td>${c.rating ? `${ui.renderStars(c.rating, 12, false)} <span class="mono hint">${c.rating.toFixed(1)}</span>` : '<span class="muted">-</span>'}</td>
+      <td>${ui.publishTag(c.published)}<label class="switch" style="margin-top: 6px"><input type="checkbox" data-publish="${c.id}" ${c.published ? 'checked' : ''} aria-label="上下架"><span></span></label></td>
+      <td><div class="actions">
+        <a class="icon-btn" href="../course.html?id=${c.id}" title="预览" aria-label="预览">${icon('eye', 16)}</a>
+        <button type="button" class="icon-btn" data-edit="${c.id}" title="编辑" aria-label="编辑">${icon('pencil', 16)}</button>
+        <button type="button" class="icon-btn icon-btn--danger" data-del="${c.id}" title="删除" aria-label="删除">${icon('trash-2', 16)}</button>
+      </div></td>
+    </tr>`;
+  }
+
+  async function load() {
+    $wrap.innerHTML = ui.skeletonRows(6, 6);
+    const res = await api.adminListCourses(query);   // GET /api/admin/courses
+    list = res.data.list;
+    const head = '<thead><tr><th>课程</th><th>难度</th><th class="num">价格</th><th class="num">销量</th><th>评分</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>';
+    $wrap.innerHTML = list.length
+      ? `<table class="table">${head}<tbody>${list.map(rowHtml).join('')}</tbody></table>`
+      : `<table class="table">${head}</table>${ui.emptyState({ icon: 'search-x', title: '没有匹配的课程', text: '换个关键词或状态试试。', action: '<button type="button" class="btn btn-primary btn-sm" id="btn-clear">清除筛选</button>' })}`;
+    document.getElementById('count').textContent = `共 ${res.data.total} 门课程`;
+    document.getElementById('sub').textContent = `共 ${res.data.total} 门课程 · 支持新建、编辑与上下架`;
+    bind();
+    ui.pagination(document.getElementById('pagination'), { total: res.data.total, page: query.page, pageSize: query.pageSize, onChange: p => { query.page = p; load(); } });
+  }
+
+  function bind() {
+    const clear = document.getElementById('btn-clear');
+    if (clear) clear.addEventListener('click', () => { query.keyword = ''; query.status = 'all'; document.getElementById('kw').value = ''; document.getElementById('status').value = 'all'; query.page = 1; load(); });
+    $wrap.querySelectorAll('[data-publish]').forEach(cb => cb.addEventListener('change', async () => {
+      const c = list.find(x => x.id === Number(cb.dataset.publish));
+      const next = cb.checked, verb = next ? '上架' : '下架';
+      const ok = await ui.confirm({ title: `确认${verb}课程`, message: `确认将《${esc(c.title)}》${verb}？${next ? '上架后学员端即可购买。' : '下架后学员端将不再展示，已购学员仍可继续学习。'}`, confirmText: `确认${verb}`, danger: !next });
+      if (!ok) { cb.checked = !next; return; }
+      await api.togglePublish(c.id);                  // PUT /api/admin/courses/:id/publish
+      ui.toast(`已${verb}`);
+      load();
+    }));
+    $wrap.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openForm(list.find(x => x.id === Number(b.dataset.edit)))));
+    $wrap.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+      const c = list.find(x => x.id === Number(b.dataset.del));
+      const ok = await ui.confirm({ title: '删除课程', message: `删除后不可恢复，已购学员将无法继续学习。确认删除《${esc(c.title)}》？`, confirmText: '删除', danger: true });
+      if (!ok) return;
+      await api.deleteCourse(c.id);                   // DELETE /api/admin/courses/:id
+      ui.toast('课程已删除');
+      load();
+    }));
+  }
+
+  function openForm(course) {
+    const isEdit = !!course;
+    const c = course || { title: '', subtitle: '', categoryId: 1, level: '入门', price: '', originalPrice: '', teacher: { name: '', title: '' }, tags: [], published: false };
+    const m = ui.drawer({
+      title: isEdit ? '编辑课程' : '新建课程', width: 540,
+      body: `<form class="fieldset" id="course-form" novalidate>
+        ${field('课程名称', 'title', c.title, '必填，不超过 40 个字', true)}
+        ${field('副标题', 'subtitle', c.subtitle, '一句话介绍课程亮点')}
+        <div class="row">
+          <div class="form-group" style="flex:1"><label class="form-label">分类</label><select class="select" name="categoryId">${DB.categories.map(k => `<option value="${k.id}" ${k.id === c.categoryId ? 'selected' : ''}>${k.name}</option>`).join('')}</select></div>
+          <div class="form-group" style="flex:1"><span class="form-label">难度</span><div class="radio-group">${['入门', '进阶', '高级'].map(l => `<label><input type="radio" name="level" value="${l}" ${l === c.level ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
+        </div>
+        <div class="row">
+          <div class="form-group" style="flex:1"><label class="form-label"><em>*</em>售价（元）</label><input class="input" name="price" type="number" min="0" step="1" value="${esc(c.price)}" placeholder="如 199"><span class="form-error"></span></div>
+          <div class="form-group" style="flex:1"><label class="form-label">划线价（元）</label><input class="input" name="originalPrice" type="number" min="0" step="1" value="${esc(c.originalPrice)}" placeholder="如 399"><span class="form-error"></span></div>
+        </div>
+        <div class="row">
+          ${field('讲师姓名', 'teacherName', c.teacher.name, '讲师姓名', true)}
+          ${field('讲师头衔', 'teacherTitle', c.teacher.title, '如 8 年一线架构师')}
+        </div>
+        <div class="form-group"><label class="form-label">标签</label><input class="input" name="tags" type="text" value="${esc((c.tags || []).join('，'))}" placeholder="用逗号分隔，最多 3 个"><span class="form-hint">用逗号分隔，最多 3 个</span></div>
+        <label class="checkbox"><input type="checkbox" name="published" ${c.published ? 'checked' : ''}>保存后立即上架</label>
+      </form>`,
+      footer: `<button type="button" class="btn btn-ghost" data-close>取消</button><button type="button" class="btn btn-primary" id="btn-save">保存</button>`,
+    });
+    const form = m.q('#course-form');
+    form.querySelectorAll('.input').forEach(i => i.addEventListener('input', () => setError(i, '')));
+    m.q('#btn-save').addEventListener('click', async e => {
+      let valid = true;
+      const title = form.title.value.trim();
+      if (!title) { setError(form.title, '请输入课程名称'); valid = false; }
+      const price = Number(form.price.value), originalPrice = Number(form.originalPrice.value || 0);
+      if (!(price > 0)) { setError(form.price, '售价需大于 0'); valid = false; }
+      if (originalPrice && originalPrice <= price) { setError(form.originalPrice, '划线价需高于售价'); valid = false; }
+      if (!form.teacherName.value.trim()) { setError(form.teacherName, '请输入讲师姓名'); valid = false; }
+      if (!valid) return;
+      const btn = e.currentTarget; btn.classList.add('is-loading'); btn.disabled = true;
+      const payload = {
+        id: isEdit ? c.id : undefined, title, subtitle: form.subtitle.value.trim(),
+        categoryId: Number(form.categoryId.value), level: form.level.value, price, originalPrice,
+        teacher: { name: form.teacherName.value.trim(), title: form.teacherTitle.value.trim() },
+        tags: form.tags.value.split(/[,，]/).map(s => s.trim()).filter(Boolean).slice(0, 3), published: form.published.checked,
+      };
+      await api.saveCourse(payload);                  // POST /api/admin/courses | PUT /api/admin/courses/:id
+      m.close(); ui.toast(isEdit ? '课程已更新' : '课程已创建');
+      if (!isEdit) query.page = 1;
+      load();
+    });
+  }
+
+  document.getElementById('kw').addEventListener('input', ui.debounce(e => { query.keyword = e.target.value.trim(); query.page = 1; load(); }, 300));
+  document.getElementById('status').addEventListener('change', e => { query.status = e.target.value; query.page = 1; load(); });
+  document.getElementById('btn-new').addEventListener('click', () => openForm(null));
+  load();
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课程详情 · 知跃课堂</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* 课程详情页专属：仅使用 tokens */
+    .breadcrumb { display: flex; align-items: center; gap: 6px; padding: 20px 0 4px; font-size: 13px; color: var(--text-sub); }
+    .breadcrumb a:hover { color: var(--primary); }
+    .course-hero { display: grid; grid-template-columns: 480px 1fr; gap: 32px; align-items: start; padding: 16px 0 8px; }
+    .course-hero .cover { border-radius: var(--radius-lg); }
+    .course-info h1 { margin: 10px 0 8px; font-size: 28px; line-height: 1.35; }
+    .course-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 13px; color: var(--text-sub); }
+    .course-stats span { display: inline-flex; align-items: center; gap: 6px; }
+    .course-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--border); }
+    .detail-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start; margin-top: 32px; }
+    .intro p { margin-bottom: 14px; line-height: 1.85; }
+    .intro h3 { margin: 20px 0 8px; font-size: 18px; }
+    .gain-list li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+    .gain-list .icon { margin-top: 3px; color: var(--success); }
+    .side-card { position: sticky; top: calc(var(--header-h) + 16px); }
+    .side-card dl { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
+    .side-card dl:last-child { border-bottom: 0; }
+    .side-card dt { color: var(--text-sub); } .side-card dd { margin: 0; font-weight: 600; color: var(--ink); text-align: right; }
+    .panel[hidden] { display: none; }
+    .chapter { overflow: hidden; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+    .chapter__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; font-weight: 600; color: var(--ink); text-align: left; transition: background .12s; }
+    .chapter__head:hover { background: var(--surface-2); }
+    .chapter__head .meta { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; color: var(--text-sub); }
+    .chapter__head .chev { color: var(--text-muted); transition: transform .2s var(--ease); }
+    .chapter.open .chapter__head .chev { transform: rotate(180deg); }
+    .chapter__body { display: none; border-top: 1px solid var(--border); }
+    .chapter.open .chapter__body { display: block; }
+    .lesson-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 16px 11px 20px; font-size: 14px; color: var(--text); text-align: left; border-bottom: 1px solid var(--border); transition: background .12s; }
+    .lesson-row:last-child { border-bottom: 0; }
+    .lesson-row:hover { background: var(--surface-2); }
+    .lesson-row .idx { width: 24px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+    .lesson-row .title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lesson-row .dur { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+    .lesson-row .done { color: var(--success); } .lesson-row .lock { color: var(--text-muted); }
+    .review { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px dashed var(--border); }
+    .review:last-child { border-bottom: 0; }
+    .review__head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .review__head time { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--text-muted); }
+    .review p { margin-top: 6px; font-size: 14px; line-height: 1.7; }
+    @media (max-width: 1024px) {
+      .course-hero { grid-template-columns: 1fr; }
+      .course-hero .cover { max-width: 520px; }
+      .detail-layout { grid-template-columns: 1fr; }
+      .side-card { position: static; }
+    }
+  </style>
+</head>
+<body data-surface="client" data-page="home">
+<main class="site-main">
+  <div class="container" id="page">
+    <div class="skeleton" style="height:20px;width:40%;margin:20px 0"></div>
+    <div class="skeleton" style="height:320px"></div>
+  </div>
+</main>
+
+<script src="icons.js"></script>
+<script src="mock.js"></script>
+<script src="state.js"></script>
+<script src="api.js"></script>
+<script src="shell.js"></script>
+<script>
+  /* 课程详情：购买流程（创建订单 → 支付）、目录、评价、试看 */
+  const params = new URLSearchParams(location.search);
+  const courseId = Number(params.get('id')) || 1;
+  const $page = document.getElementById('page');
+  const CAT_COLOR = { '编程开发': 'coral', '设计创意': 'teal', '数据分析': 'amber', '职场技能': 'blue', '语言学习': 'green', '摄影剪辑': 'gray' };
+  const PROJECT = { 1: '个人财务分析工具', 2: '企业级中台管理系统', 3: '一套完整的 App 设计系统', 4: '一份可提案的品牌 VI 手册', 5: '一张业务经营看板', 6: '一个可运行的推荐系统', 7: '一次结构化的方案汇报', 8: '一套个人任务管理系统', 9: '一段流利的日常口语对话', 10: '一封规范的跨部门协作邮件', 11: '一组城市夜景作品', 12: '一条 10 万播放的短视频', 13: '一组商业海报' };
+  const GAINS = {
+    1: ['掌握核心语法与工程化写法，能独立读懂他人代码', '完成数据处理与可视化，面对 CSV / Excel 不再头大', '学会拆解需求：从功能列表到代码实现', '掌握调试与排错的常见套路'],
+    2: ['建立可复用的组件与设计系统思维', '掌握从需求分析到高保真稿的完整流程', '学会用设计规范提升团队协作效率', '产出一套可以直接放进作品集的项目'],
+    3: ['用 SQL 独立完成数据提取与清洗', '掌握业务指标拆解与数据建模方法', '搭建一张可交互的经营看板', '学会用数据讲清楚一个业务问题'],
+    4: ['掌握结构化表达框架，汇报不再啰嗦', '建立可落地的时间管理与任务系统', '获得 12 个可以直接套用的沟通模板', '在真实场景中演练并得到讲师点评'],
+    5: ['纠正发音习惯，建立开口自信', '掌握 30 个高频场景的常用表达', '学会用清晰的结构写商务邮件', '养成每日跟读的学习习惯'],
+    6: ['掌握光线、构图与色彩的基础理论', '熟悉手机相机的专业模式与后期 App', '完成一组可以发布的作品', '学会用脚本和剪辑讲好一个故事'],
+  };
+  let course = null;
+  let isEnrolled = false;
+
+  const star = c => ui.renderStars(c.rating, 14, false);
+
+  function cardHtml(c, i) {
+    const wished = state.isWished(c.id);
+    return `<article class="course-card reveal" style="--i:${i}">
+      <a href="course.html?id=${c.id}" aria-label="${esc(c.title)}">${ui.cover(c)}</a>
+      <div class="course-card__body">
+        <div class="row row--between"><span class="tag tag--${CAT_COLOR[c.category] || 'gray'}">${c.category}</span>${ui.levelTag(c.level)}</div>
+        <a class="course-card__title" href="course.html?id=${c.id}">${esc(c.title)}</a>
+        <div class="course-card__meta">
+          ${star(c)}<span>${c.rating.toFixed(1)}</span>
+          <span>${icon('users', 14)} ${fmt.num(c.students)} 人在学</span>
+          <span>${icon('book-open', 14)} ${c.lessons} 节</span>
+        </div>
+        <div class="course-card__teacher">${ui.avatar(c.teacher.name, 26)} ${esc(c.teacher.name)} · ${esc(c.teacher.title)}</div>
+        <div class="course-card__foot">${ui.price(c)}<button type="button" class="wish-btn ${wished ? 'active' : ''}" data-wish="${c.id}" aria-label="${wished ? '取消收藏' : '收藏'}">${icon('heart', 22)}</button></div>
+      </div>
+    </article>`;
+  }
+
+  function chaptersHtml(c) {
+    const done = new Set(state.getProgress(c.id).completed);
+    return c.chapters.map((ch, i) => {
+      const total = ch.lessons.reduce((s, l) => s + l.seconds, 0);
+      return `<div class="chapter ${i === 0 ? 'open' : ''}">
+        <button type="button" class="chapter__head" data-ch="${ch.id}">
+          <span>${esc(ch.title)}</span>
+          <span class="meta">${ch.lessons.length} 节 · ${fmt.duration(total)} ${icon('chevron-down', 16, 'chev')}</span>
+        </button>
+        <div class="chapter__body">${ch.lessons.map((l, li) => `
+          <button type="button" class="lesson-row" data-lesson="${l.id}">
+            <span class="idx">${String(li + 1).padStart(2, '0')}</span>
+            ${done.has(l.id) ? `<span class="done">${icon('check-circle', 16)}</span>` : ''}
+            <span class="title">${esc(l.title)}</span>
+            <span class="dur">${fmt.duration(l.seconds)}</span>
+            ${l.free ? '<span class="tag tag--green">免费试看</span>' : `<span class="lock">${icon('lock', 15)}</span>`}
+          </button>`).join('')}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function actionsHtml() {
+    const firstFree = course.chapters.flatMap(ch => ch.lessons).find(l => l.free);
+    const wished = state.isWished(course.id);
+    if (isEnrolled) {
+      return `<a class="btn btn-primary btn-lg" href="learn.html?course=${course.id}">${icon('play', 18)} 继续学习</a>
+        <span class="tag tag--green">${icon('check', 12)} 已购买 · 永久回看</span>
+        <button type="button" class="wish-btn ${wished ? 'active' : ''}" data-wish="${course.id}" aria-label="${wished ? '取消收藏' : '收藏'}" style="margin-left:auto">${icon('heart', 28)}</button>`;
+    }
+    return `<button type="button" class="btn btn-primary btn-lg" id="btn-buy">${icon('credit-card', 18)} 立即购买</button>
+      ${firstFree ? `<a class="btn btn-secondary btn-lg" href="learn.html?course=${course.id}&lesson=${firstFree.id}">${icon('play', 18)} 免费试看</a>` : ''}
+      <button type="button" class="wish-btn ${wished ? 'active' : ''}" data-wish="${course.id}" aria-label="${wished ? '取消收藏' : '收藏'}" style="margin-left:auto">${icon('heart', 28)}</button>`;
+  }
+
+  function render() {
+    const c = course;
+    const gains = GAINS[c.categoryId] || GAINS[1];
+    const introAudience = c.level === '入门' ? `零基础或刚接触${c.category}的学员` : `已有一定${c.category}基础、希望进阶的学员`;
+    $page.innerHTML = `
+      <div class="breadcrumb" aria-label="面包屑"><a href="index.html">首页</a>${icon('chevron-right', 14)}<a href="index.html?cat=${c.categoryId}">${c.category}</a>${icon('chevron-right', 14)}<span class="muted">${esc(c.title.slice(0, 12))}…</span></div>
+      <section class="course-hero">
+        <div class="reveal" style="--i:0">${ui.cover(c, { size: 'lg' })}</div>
+        <div class="course-info reveal" style="--i:1">
+          <div class="row row--wrap" style="gap:6px"><span class="tag tag--${CAT_COLOR[c.category] || 'gray'}">${c.category}</span>${ui.levelTag(c.level)}${c.tags.map(t => `<span class="tag tag--gray">${esc(t)}</span>`).join('')}</div>
+          <h1>${esc(c.title)}</h1>
+          <p class="muted">${esc(c.subtitle)}</p>
+          <div class="course-stats">
+            <span>${ui.renderStars(c.rating)}</span>
+            <span>${icon('users', 16)} ${fmt.num(c.students)} 人在学</span>
+            <span>${icon('book-open', 16)} ${c.lessons} 节课</span>
+            <span>${icon('clock', 16)} ${c.duration}</span>
+            <span>${icon('refresh-cw', 16)} 永久回看</span>
+          </div>
+          <div class="course-stats" style="margin-top:10px"><span>${ui.avatar(c.teacher.name, 28)} ${esc(c.teacher.name)} · ${esc(c.teacher.title)}</span></div>
+          <div class="course-buy">
+            ${ui.price(c, { size: 'lg' })}
+            <span id="buy-actions" class="row row--wrap" style="gap:10px;flex:1">${actionsHtml()}</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="tabs reveal" style="--i:2" id="tabs">
+        <button type="button" class="tab active" data-tab="intro">课程介绍</button>
+        <button type="button" class="tab" data-tab="chapters">课程目录 <span class="count">${c.lessons}</span></button>
+        <button type="button" class="tab" data-tab="reviews">学员评价 <span class="count">${c.reviews.length}</span></button>
+      </div>
+
+      <div class="panel reveal" style="--i:3" id="panel-intro">
+        <div class="detail-layout">
+          <div class="intro">
+            <p>这是一门面向${introAudience}设计的实战课程。讲师${esc(c.teacher.name)}（${esc(c.teacher.title)}）把多年一线经验拆解成 ${c.chapters.length} 章、${c.lessons} 节课，每节课 5–15 分钟，跟着做完就能掌握完整的工作流程。</p>
+            <p>课程以"做中学"为核心：每个章节都围绕一个真实任务展开，先讲思路，再演示操作，最后留一道作业帮你巩固。学完后你将独立完成「${PROJECT[c.id] || '课程毕业项目'}」，可以直接放进作品集或用在工作中。</p>
+            <p>购课后即可加入班级群，助教在工作日 12 小时内答疑；课程永久回看，后续内容更新免费。完成全部课时并提交作业后，可获得结业证书。</p>
+            <h3>你将收获</h3>
+            <ul class="gain-list">${gains.map(g => `<li>${icon('check-circle', 18)}<span>${g}</span></li>`).join('')}</ul>
+          </div>
+          <div class="card side-card">
+            <div class="card__header"><div class="card__title">${icon('sparkles', 18)} 课程信息</div></div>
+            <div class="card__body" style="padding-top:8px">
+              <dl><dt>适合人群</dt><dd>${introAudience}</dd></dl>
+              <dl><dt>难度等级</dt><dd>${c.level}</dd></dl>
+              <dl><dt>课时数</dt><dd>${c.lessons} 节 · ${c.duration}</dd></dl>
+              <dl><dt>上架时间</dt><dd>${fmt.date(c.createdAt)}</dd></dl>
+              <dl><dt>作业批改</dt><dd>包含</dd></dl>
+              <dl><dt>结业证书</dt><dd>完成课程后颁发</dd></dl>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-chapters" hidden>${chaptersHtml(c)}</div>
+
+      <div class="panel" id="panel-reviews" hidden>
+        ${c.reviews.length ? c.reviews.map(r => {
+          const s = DB.students.find(x => x.id === r.studentId);
+          return `<div class="review">${ui.avatar(s ? s.nickname : '学员', 40)} <div style="flex:1"><div class="review__head"><span>${esc(s ? s.nickname : '匿名学员')}</span>${ui.renderStars(r.rating, 14, false)}<time>${fmt.date(r.createdAt)}</time></div><p>${esc(r.content)}</p></div></div>`;
+        }).join('') : ui.emptyState({ icon: 'message-square', title: '还没有评价', text: '学完这门课，欢迎分享你的学习心得。' })}
+      </div>
+
+      <section style="margin-top:40px">
+        <div class="row row--between"><h2 style="font-size:24px">猜你喜欢</h2><a class="btn btn-ghost btn-sm" href="index.html">更多课程 ${icon('arrow-right', 16)}</a></div>
+        <div class="grid" id="related" style="margin-top:16px">${ui.skeletonCards(4)}</div>
+      </section>`;
+    bind();
+  }
+
+  function bind() {
+    // Tabs
+    $page.querySelectorAll('.tab[data-tab]').forEach(t => t.addEventListener('click', () => {
+      $page.querySelectorAll('.tab[data-tab]').forEach(x => x.classList.toggle('active', x === t));
+      $page.querySelectorAll('.panel').forEach(p => { p.hidden = p.id !== `panel-${t.dataset.tab}`; });
+    }));
+    // 章节手风琴
+    $page.querySelectorAll('.chapter__head').forEach(h => h.addEventListener('click', () => h.closest('.chapter').classList.toggle('open')));
+    // 课时点击
+    $page.querySelectorAll('.lesson-row').forEach(b => b.addEventListener('click', () => {
+      const lesson = course.chapters.flatMap(ch => ch.lessons).find(l => l.id === b.dataset.lesson);
+      if (!isEnrolled && !lesson.free) return ui.toast('购买后解锁全部课时', 'info');
+      location.href = `learn.html?course=${course.id}&lesson=${lesson.id}`;
+    }));
+    bindWish();
+    const buy = document.getElementById('btn-buy');
+    if (buy) buy.addEventListener('click', openBuyModal);
+  }
+
+  function bindWish() {
+    $page.querySelectorAll('[data-wish]').forEach(btn => btn.addEventListener('click', () => {
+      const added = state.toggleWish(btn.dataset.wish);
+      btn.classList.toggle('active', added);
+      btn.setAttribute('aria-label', added ? '取消收藏' : '收藏');
+      ui.toast(added ? '已加入收藏' : '已取消收藏', 'info');
+    }));
+  }
+
+  function openBuyModal() {
+    const m = ui.modal({
+      title: '确认购买',
+      body: `<div class="row row--top" style="gap:14px;margin-bottom:16px">${ui.cover(course, { size: 'sm', sticker: false })}<div><div class="strong">${esc(course.title)}</div><div class="hint">${course.lessons} 节课 · ${course.duration} · 讲师 ${esc(course.teacher.name)}</div></div></div>
+        <div class="form-group"><span class="form-label">支付方式</span><div class="radio-group" id="pay-methods">${['微信支付', '支付宝', '苹果支付'].map((n, i) => `<label><input type="radio" name="pay" value="${n}" ${i === 0 ? 'checked' : ''}>${n}</label>`).join('')}</div></div>
+        <div class="row row--between" style="margin-top:18px;padding-top:14px;border-top:1px dashed var(--border)"><span class="muted">应付金额</span>${ui.price(course, { size: 'lg' })}</div>`,
+      footer: `<button class="btn btn-ghost" data-close>取消</button><button class="btn btn-primary" id="pay-btn">${icon('shield-check', 18)} 确认支付</button>`,
+    });
+    m.q('#pay-btn').addEventListener('click', async e => {
+      const btn = e.currentTarget;
+      btn.classList.add('is-loading'); btn.disabled = true;
+      const method = m.q('input[name="pay"]:checked').value;
+      const order = await api.createOrder(course.id);   // POST /api/orders
+      await api.payOrder(order.data.id);                // POST /api/orders/:id/pay
+      m.close();
+      isEnrolled = true;
+      document.getElementById('buy-actions').innerHTML = actionsHtml();
+      document.getElementById('btn-buy')?.removeEventListener('click', openBuyModal);
+      bindWish();
+      ui.toast(`支付成功（${method}），已加入学习中心`);
+    });
+  }
+
+  (async () => {
+    const res = await api.getCourse(courseId);
+    course = res.data;
+    if (!course) {
+      $page.innerHTML = `<div class="card" style="max-width:560px;margin:40px auto">${ui.emptyState({ icon: 'search-x', title: '课程不存在或已下架', text: '这门课可能已被移除，去课程广场看看其他课程吧。', action: '<a class="btn btn-primary" href="index.html">返回课程广场</a>' })}</div>`;
+      return;
+    }
+    isEnrolled = state.enrolled.includes(course.id);
+    document.title = `${course.title} · 知跃课堂`;
+    render();
+    api.getRelatedCourses(course.id, 4).then(r => {
+      document.getElementById('related').innerHTML = r.data.length ? r.data.map(cardHtml).join('') : '';
+      bindWish();
+    });
+  })();
+</script>
+</body>
+</html>

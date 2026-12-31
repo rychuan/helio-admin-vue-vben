@@ -11,13 +11,15 @@
   const nowStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const todayStr = () => nowStr().slice(0, 10);
 
-  // 应用管理端补丁：过滤已删除、合并修改
+  // 应用管理端补丁：按集合过滤已删除项、合并修改
   const withPatches = (coll, list) => {
     const p = state.patches;
-    return list.filter(x => !p.removed.includes(x.id)).map(x => ({ ...x, ...(p[coll][x.id] || {}) }));
+    const removed = Array.isArray(p.removed) ? p.removed : (p.removed[coll] || []);
+    return list.filter(x => !removed.includes(x.id)).map(x => ({ ...x, ...(p[coll][x.id] || {}) }));
   };
   const allCourses = () => withPatches('course', DB.courses).concat(state.patches.added);
-  const allOrders = () => withPatches('order', DB.orders).concat(state.patches.addedOrders);
+  // 新建订单（只存在于补丁中）同样需要合并其后续状态变更
+  const allOrders = () => withPatches('order', DB.orders).concat(state.patches.addedOrders.map(o => ({ ...o, ...(state.patches.order[o.id] || {}) })));
   const allStudents = () => withPatches('student', DB.students);
   const decorate = c => ({ ...c, category: catName(c.categoryId), chapters: DB.courseChapters[c.id] || [], reviews: DB.reviews.filter(r => r.courseId === c.id) });
   const decorateOrder = o => ({ ...o, student: allStudents().find(s => s.id === o.studentId), course: allCourses().find(c => c.id === o.courseId) });

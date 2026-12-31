@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数据看板 · 知跃课堂管理端</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    /* 看板专属：SVG 图表动效与图例（仅使用 tokens） */
+    .bar { transform-box: fill-box; transform-origin: bottom; animation: grow .6s var(--ease) both; animation-delay: var(--d, 0ms); }
+    @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    .donut { position: relative; flex: none; width: 200px; height: 200px; }
+    .donut svg { transform: rotate(-90deg); }
+    .donut circle { animation: fadeIn .6s var(--ease) both; animation-delay: var(--d, 0ms); }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .donut__center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+    .donut__center b { display: block; font-family: var(--font-mono); font-size: 24px; color: var(--ink); }
+    .donut__center span { font-size: 12px; color: var(--text-sub); }
+    .legend { display: flex; flex: 1; flex-direction: column; gap: 10px; }
+    .legend li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .legend .dot { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+    .legend b { margin-left: auto; font-family: var(--font-mono); color: var(--ink); }
+    .rank { display: grid; place-items: center; flex: none; width: 28px; height: 28px; font-size: 13px; font-weight: 800; color: #fff; background: #CBD2D9; border-radius: 50%; }
+    .rank--1 { background: var(--primary); } .rank--2 { background: var(--ink); } .rank--3 { background: var(--secondary); }
+    .top-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 20px; text-align: left; border-bottom: 1px solid var(--border-admin); transition: background .12s; }
+    .top-row:last-child { border-bottom: 0; }
+    .top-row:hover { background: var(--surface-dim); }
+    .top-row .title { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+    .top-row .meta { font-size: 12px; color: var(--text-sub); text-align: right; }
+    .top-row .meta b { display: block; font-family: var(--font-mono); font-size: 14px; color: var(--ink); }
+  </style>
+</head>
+<body data-surface="admin" data-page="dashboard">
+<main class="app-content">
+  <div class="page-head">
+    <div><h1>数据看板</h1><p>今日运营概览 · 数据每 5 分钟刷新（演示）</p></div>
+    <div class="row">
+      <div class="segmented" id="range">
+        <button type="button" data-days="7">近 7 天</button>
+        <button type="button" data-days="15" class="active">近 15 天</button>
+        <button type="button" data-days="30">近 30 天</button>
+      </div>
+      <button type="button" class="btn btn-ghost" id="btn-export"><span data-icon="download"></span>导出报表</button>
+    </div>
+  </div>
+
+  <div class="stat-grid" id="stats">
+    <div class="stat-card"><div class="skeleton" style="width:48px;height:48px;border-radius:14px"></div><div style="flex:1"><div class="skeleton skeleton-line w40"></div><div class="skeleton skeleton-line w60"></div></div></div>
+    <div class="stat-card"><div class="skeleton" style="width:48px;height:48px;border-radius:14px"></div><div style="flex:1"><div class="skeleton skeleton-line w40"></div><div class="skeleton skeleton-line w60"></div></div></div>
+    <div class="stat-card"><div class="skeleton" style="width:48px;height:48px;border-radius:14px"></div><div style="flex:1"><div class="skeleton skeleton-line w40"></div><div class="skeleton skeleton-line w60"></div></div></div>
+    <div class="stat-card"><div class="skeleton" style="width:48px;height:48px;border-radius:14px"></div><div style="flex:1"><div class="skeleton skeleton-line w40"></div><div class="skeleton skeleton-line w60"></div></div></div>
+  </div>
+  <div class="admin-grid-2" style="margin-top: 16px">
+    <div class="card reveal" style="--i: 2">
+      <div class="card__header"><div class="card__title">营收趋势</div><span class="hint" id="trend-total"></span></div>
+      <div class="card__body" id="trend"><div class="skeleton" style="height: 240px"></div></div>
+    </div>
+    <div class="card reveal" style="--i: 3">
+      <div class="card__header"><div class="card__title">课程分类销售占比</div></div>
+      <div class="card__body"><div class="row" style="gap: 24px; align-items: center"><div class="donut" id="donut"></div><ul class="legend" id="legend"></ul></div></div>
+    </div>
+  </div>
+  <div class="admin-grid-2" style="margin-top: 16px">
+    <div class="card reveal" style="--i: 4; overflow: hidden">
+      <div class="card__header"><div class="card__title">最新订单</div><a class="btn btn-ghost btn-sm" href="orders.html">查看全部</a></div>
+      <div class="table-wrap" style="border: 0; border-radius: 0" id="latest"></div>
+    </div>
+    <div class="card reveal" style="--i: 5">
+      <div class="card__header"><div class="card__title">热销课程 TOP 5</div><a class="btn btn-ghost btn-sm" href="courses.html">管理课程</a></div>
+      <div id="top"></div>
+    </div>
+  </div>
+</main>
+
+<script src="../icons.js"></script>
+<script src="../mock.js"></script>
+<script src="../state.js"></script>
+<script src="../api.js"></script>
+<script src="../shell.js"></script>
+<script>
+  /* 数据看板：指标卡 / SVG 柱状图 / SVG 环形图 / 最新订单 / 热销榜 */
+  let data = null, days = 15;
+  document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon, 16)));
+  document.getElementById('stats').innerHTML = Array.from({ length: 4 }, () => '<div class="stat-card"><div class="skeleton" style="width:48px;height:48px;border-radius:14px"></div><div style="flex:1"><div class="skeleton skeleton-line w40"></div><div class="skeleton skeleton-line w60"></div></div></div>').join('');
+
+  const moneyWan = n => n >= 10000 ? '¥' + (n / 10000).toFixed(1) + '万' : fmt.money(n);
+  const DONUT_COLORS = ['var(--primary)', 'var(--secondary)', 'var(--accent)', 'var(--ink)', '#FFB199', '#7EDCDD'];
+
+  function renderStats() {
+    const items = [
+      ['wallet', 'bg-coral', '今日营收', fmt.money(data.todayRevenue), data.todayRevenueDelta],
+      ['coins', 'bg-teal', '累计营收', moneyWan(data.totalRevenue), data.totalRevenueDelta],
+      ['users', 'bg-amber', '今日新增学员', fmt.num(data.newStudents), data.newStudentsDelta],
+      ['target', 'bg-blue', '课程完课率', fmt.percent(data.completionRate), data.completionRateDelta],
+    ];
+    document.getElementById('stats').innerHTML = items.map(([i, bg, label, value, delta], k) =>
+      `<div class="stat-card reveal" style="--i:${k}"><span class="stat-card__icon ${bg}">${icon(i, 24)}</span><div><div class="stat-card__label">${label}</div><div class="stat-card__value">${value}</div>${ui.deltaTag(delta)}</div></div>`).join('');
+  }
+
+  function renderTrend() {
+    const list = data.revenueTrend.slice(-days);
+    const W = 720, H = 240, padB = 28, top = 22;
+    const max = Math.max(...list.map(d => d.amount)) * 1.15;
+    const bw = W / list.length;
+    const maxVal = Math.max(...list.map(d => d.amount));
+    const bars = list.map((d, i) => {
+      const h = Math.round(d.amount / max * (H - padB - top));
+      const x = i * bw + bw * 0.18, w = bw * 0.64, y = H - padB - h;
+      return `<g><rect class="bar" style="--d:${i * 40}ms" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${d.amount === maxVal ? 'var(--ink)' : 'var(--primary)'}"><title>${d.date} · ¥${d.amount.toLocaleString()}</title></rect>
+        <text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--text-muted)">${d.date}</text>
+        <text x="${x + w / 2}" y="${y - 6}" text-anchor="middle" font-size="11" fill="var(--text-sub)" font-family="var(--font-mono)">${(d.amount / 1000).toFixed(1)}k</text></g>`;
+    }).join('');
+    document.getElementById('trend').innerHTML = `<div class="hint" style="margin-bottom:8px">日营收（元）</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="日营收趋势">${bars}</svg>`;
+    document.getElementById('trend-total').textContent = `合计 ${fmt.money(list.reduce((s, d) => s + d.amount, 0))} · 日均 ${fmt.money(list.reduce((s, d) => s + d.amount, 0) / list.length)}`;
+  }
+
+  function renderDonut() {
+    const dist = data.categoryDistribution, total = dist.reduce((s, d) => s + d.value, 0);
+    const r = 70, C = 2 * Math.PI * r;
+    let offset = 0;
+    const segs = dist.map((d, i) => {
+      const len = d.value / total * C;
+      const el = `<circle style="--d:${i * 100}ms" cx="90" cy="90" r="${r}" fill="none" stroke="${DONUT_COLORS[i % DONUT_COLORS.length]}" stroke-width="26" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-offset}"><title>${d.name} ${d.value}%</title></circle>`;
+      offset += len;
+      return el;
+    }).join('');
+    document.getElementById('donut').innerHTML = `<svg viewBox="0 0 180 180" width="200" height="200">${segs}</svg><div class="donut__center"><div><b>${fmt.num(data.activeStudents)}</b><span>活跃学员</span></div></div>`;
+    document.getElementById('legend').innerHTML = dist.map((d, i) => `<li><span class="dot" style="background:${DONUT_COLORS[i % DONUT_COLORS.length]}"></span>${d.name}<b>${d.value}%</b></li>`).join('');
+  }
+
+  function renderLatest() {
+    const rows = data.latestOrders.map(o => `<tr>
+      <td class="mono">${o.id}</td>
+      <td><div class="cell-person">${ui.avatar(o.student ? o.student.nickname : '学员', 24)}<span class="cell-main">${esc(o.student ? o.student.nickname : '-')}</span></div></td>
+      <td><span class="cell-main" style="display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden">${esc(o.course ? o.course.title : '-')}</span></td>
+      <td class="num">${fmt.money(o.amount)}</td>
+      <td>${ui.statusTag(o.status)}</td>
+      <td class="hint">${fmt.date(o.createdAt, true)}</td></tr>`).join('');
+    document.getElementById('latest').innerHTML = `<table class="table table--compact"><thead><tr><th>订单号</th><th>学员</th><th>课程</th><th class="num">金额</th><th>状态</th><th>时间</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function renderTop() {
+    document.getElementById('top').innerHTML = data.topCourses.map((c, i) => `<a class="top-row" href="../course.html?id=${c.id}">
+      <span class="rank rank--${i + 1}">${i + 1}</span>${ui.cover(c, { size: 'sm', sticker: false })}
+      <span class="title">${esc(c.title)}</span>
+      <span class="meta"><b>${fmt.num(c.sales)}</b>${ui.renderStars(c.rating, 12, false)}</span></a>`).join('');
+  }
+
+  document.getElementById('range').addEventListener('click', e => {
+    const b = e.target.closest('button[data-days]'); if (!b) return;
+    days = Number(b.dataset.days);
+    document.querySelectorAll('#range button').forEach(x => x.classList.toggle('active', x === b));
+    renderTrend();
+    if (days > 15) ui.toast('演示数据仅包含近 15 天，已显示全部', 'info');
+  });
+  document.getElementById('btn-export').addEventListener('click', () => ui.toast('报表已生成（原型演示）'));
+
+  (async () => {
+    data = (await api.getDashboard()).data;   // GET /api/admin/dashboard
+    renderStats(); renderTrend(); renderDonut(); renderLatest(); renderTop();
+  })();
+</script>
+</body>
+</html>
