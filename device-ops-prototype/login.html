@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · NOVA Ops</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="login">
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <div class="login">
+    <section class="login__hero">
+      <a class="app-brand" href="login.html" style="padding:0;height:auto;border:0">
+        <span class="app-brand__logo"><i class="ico" data-icon="box"></i></span>
+        <span class="app-brand__text"><strong>NOVA<em>Ops</em></strong><small>设备运维平台</small></span>
+      </a>
+      <h2>让每一台设备<br>都<em>在掌控之中</em></h2>
+      <p>NOVA Ops 把设备接入、实时监控、告警处置与远程运维放进同一个控制台，异常在发生的那一刻就被看见。</p>
+      <div class="radar" aria-hidden="true"><i style="left:38%;top:30%"></i><i style="left:62%;top:58%"></i><i style="left:44%;top:70%"></i></div>
+      <div class="login__stats">
+        <div class="login__stat"><b class="mono">4</b><span>覆盖区域</span></div>
+        <div class="login__stat"><b class="mono">99.95%</b><span>平台可用性</span></div>
+        <div class="login__stat"><b class="mono">API v1</b><span>Mock 后端</span></div>
+      </div>
+    </section>
+
+    <section class="login__panel">
+      <form class="login__card" id="login-form" novalidate>
+        <span class="app-brand__logo"><i class="ico" data-icon="lock" data-size="18"></i></span>
+        <h1>登录 NOVA Ops</h1>
+        <p>使用平台账号进入设备运维控制台</p>
+        <div class="login__form">
+          <div class="form-item">
+            <label for="username">用户名<span class="req">*</span></label>
+            <div class="input-wrap"><i class="ico" data-icon="user"></i><input class="input" id="username" name="username" autocomplete="username" placeholder="请输入用户名" required></div>
+            <div class="form-error" data-error-for="username"></div>
+          </div>
+          <div class="form-item">
+            <label for="password">密码<span class="req">*</span></label>
+            <div class="input-wrap"><i class="ico" data-icon="key-round"></i><input class="input" type="password" id="password" name="password" autocomplete="current-password" placeholder="请输入密码" required style="padding-right:40px"><button type="button" class="app-iconbtn app-iconbtn--sm" id="toggle-pwd" aria-label="显示密码" style="position:absolute;right:2px;top:50%;transform:translateY(-50%)"><i class="ico" data-icon="eye"></i></button></div>
+            <div class="form-error" data-error-for="password"></div>
+          </div>
+          <div class="flex flex--between mt-8">
+            <label class="checkbox"><input type="checkbox" id="remember"><span>记住用户名</span></label>
+            <span class="text-12 text-muted">忘记密码请联系管理员</span>
+          </div>
+          <button class="btn btn--primary btn--block mt-16" type="submit" id="btn-login">登录</button>
+        </div>
+        <div class="login__hint">演示账号（点击自动填充）：<br><b>admin / admin123</b>（管理员）· <b>ops / ops123</b>（运维员）
+          <div class="flex mt-8"><button type="button" class="btn btn--secondary btn--xs" data-fill="admin">填入管理员账号</button><button type="button" class="btn btn--secondary btn--xs" data-fill="ops">填入运维员账号</button></div>
+        </div>
+        <div class="login__foot"><span><span class="dot dot--success"></span>后端服务正常</span><span>NOVA Ops v1.0</span></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast-root" id="toast-root" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <script src="mock.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="pages/login.js"></script>
+</body>
+</html>

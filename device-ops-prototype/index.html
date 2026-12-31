@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>监控总览 · NOVA Ops</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="dashboard">
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <aside class="app-nav">
+    <a class="app-brand" href="index.html">
+      <span class="app-brand__logo"><i class="ico" data-icon="box"></i></span>
+      <span class="app-brand__text"><strong>NOVA<em>Ops</em></strong><small>设备运维平台</small></span>
+    </a>
+
+    <nav class="app-menu" aria-label="主导航">
+      <div class="app-menu__label">运维监控</div>
+      <a class="app-menu__item" href="index.html" data-nav="dashboard"><i class="ico" data-icon="layout-dashboard"></i><span>监控总览</span></a>
+      <a class="app-menu__item" href="devices.html" data-nav="devices"><i class="ico" data-icon="server"></i><span>设备管理</span></a>
+      <a class="app-menu__item" href="alerts.html" data-nav="alerts"><i class="ico" data-icon="bell"></i><span>告警中心</span><b class="app-menu__badge" id="nav-alert-badge" hidden></b></a>
+      <div class="app-menu__label">系统</div>
+      <a class="app-menu__item is-disabled" href="javascript:void 0" data-nav="settings" aria-disabled="true"><i class="ico" data-icon="settings"></i><span>系统设置</span><span class="app-menu__soon">规划中</span></a>
+    </nav>
+
+    <div class="app-nav__footer">
+      <div class="app-conn" id="conn-status"><span class="dot dot--success"></span><span id="conn-text">后端服务正常</span></div>
+      <div class="app-conn__meta"><span>API v1 · Mock</span><span id="conn-latency">-- ms</span></div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="app-topbar__title">
+        <h1 id="page-title">监控总览</h1>
+        <span class="app-topbar__sub" id="page-subtitle">实时运行态势与关键指标</span>
+      </div>
+      <div class="app-topbar__actions">
+        <span class="app-live" id="live-indicator"><span class="dot dot--success dot--pulse"></span>实时推送已连接</span>
+        <label class="app-switch" title="开启后所有接口请求将失败，用于演示前端错误处理与重试">
+          <input type="checkbox" id="fault-toggle">
+          <span class="app-switch__track"></span>
+          <span class="app-switch__text">故障注入</span>
+        </label>
+        <button class="app-iconbtn" id="btn-alerts" type="button" title="告警中心" aria-label="告警中心">
+          <i class="ico" data-icon="bell"></i>
+          <b class="app-iconbtn__badge" id="top-alert-badge" hidden></b>
+        </button>
+        <div class="app-user" id="user-wrap">
+          <button class="app-user__btn" id="user-btn" type="button">
+            <span class="avatar" id="user-avatar">--</span>
+            <span class="app-user__name" id="user-name">--</span>
+            <i class="ico" data-icon="chevron-down"></i>
+          </button>
+          <div class="app-user__menu" id="user-menu" hidden>
+            <div class="app-user__meta"><strong id="user-meta-name">--</strong><span id="user-meta-role">--</span></div>
+            <a href="javascript:void 0" id="btn-logout"><i class="ico" data-icon="log-out"></i>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-content" id="page-content">
+<!-- ===== PAGE CONTENT START ===== -->
+    <div class="page-head">
+      <div class="page-head__text">
+        <h2>运行态势</h2>
+        <p id="page-greeting">--</p>
+      </div>
+      <div class="flex">
+        <button class="btn btn--secondary" type="button" data-refresh><i class="ico" data-icon="refresh-cw"></i>刷新</button>
+        <a class="btn btn--ghost" href="devices.html">前往设备管理</a>
+      </div>
+    </div>
+
+    <div class="grid" id="dashboard-grid">
+      <!-- 1. KPI -->
+      <section class="card kpi reveal col-3">
+        <div class="kpi__head"><span>设备总数</span><i class="ico" data-icon="server"></i></div>
+        <div class="kpi__value mono" data-kpi="deviceTotal"><div class="skeleton skeleton--xl"></div></div>
+        <div class="kpi__foot" data-kpi-foot="deviceTotal"><span class="skeleton skeleton--w60"></span></div>
+      </section>
+      <section class="card kpi reveal col-3">
+        <div class="kpi__head"><span>在线率</span><i class="ico" data-icon="activity"></i></div>
+        <div class="kpi__value mono" data-kpi="onlineRate"><div class="skeleton skeleton--xl"></div></div>
+        <div class="kpi__foot" data-kpi-foot="onlineRate"><span class="skeleton skeleton--w60"></span></div>
+      </section>
+      <section class="card kpi reveal col-3">
+        <div class="kpi__head"><span>待处理告警</span><i class="ico" data-icon="bell"></i></div>
+        <div class="kpi__value mono text-danger" data-kpi="alertPending"><div class="skeleton skeleton--xl"></div></div>
+        <div class="kpi__foot" data-kpi-foot="alertPending"><span class="skeleton skeleton--w60"></span></div>
+      </section>
+      <section class="card kpi reveal col-3">
+        <div class="kpi__head"><span>平均负载</span><i class="ico" data-icon="gauge"></i></div>
+        <div class="kpi__value mono" data-kpi="avgLoad"><div class="skeleton skeleton--xl"></div></div>
+        <div class="kpi__foot" data-kpi-foot="avgLoad"><span class="skeleton skeleton--w60"></span></div>
+      </section>
+
+      <!-- 2. 集群实时指标 -->
+      <section class="card col-8 reveal">
+        <header class="card__head">
+          <h2><i class="ico" data-icon="activity"></i>集群实时指标<small>每 5 秒轮询</small></h2>
+          <div class="card__actions">
+            <div class="segmented" id="range-seg">
+              <button type="button" data-points="10">近 10 分钟</button>
+              <button type="button" data-points="30">近 30 分钟</button>
+              <button type="button" data-points="60" class="is-active">近 60 分钟</button>
+            </div>
+            <label class="app-switch app-switch--primary" title="关闭后停止每 5 秒自动轮询">
+              <input type="checkbox" id="auto-refresh" checked>
+              <span class="app-switch__track"></span>
+              <span class="app-switch__text">自动刷新</span>
+            </label>
+            <span class="mono text-12 text-muted" id="chart-updated">更新于 --:--:--</span>
+          </div>
+        </header>
+        <div class="card__body">
+          <div class="legend">
+            <span><i style="background: var(--primary)"></i>CPU 使用率</span>
+            <span><i style="background: var(--info)"></i>内存使用率</span>
+          </div>
+          <div id="chart-area" class="mt-12">
+            <div class="chart-box"><div class="skeleton skeleton--block"></div></div>
+          </div>
+          <div class="flex flex--between flex--wrap mt-16">
+            <div>
+              <div class="text-muted text-12">CPU 使用率 (%)</div>
+              <div class="mono text-20 fw-600" id="rt-cpu">--</div>
+            </div>
+            <div>
+              <div class="text-muted text-12">内存使用率 (%)</div>
+              <div class="mono text-20 fw-600" id="rt-mem">--</div>
+            </div>
+            <div>
+              <div class="text-muted text-12">网络吞吐 (Mbps)</div>
+              <div class="mono text-20 fw-600" id="rt-net">--</div>
+            </div>
+            <div>
+              <div class="text-muted text-12">请求数 (req/s)</div>
+              <div class="mono text-20 fw-600" id="rt-req">--</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 设备状态分布 -->
+      <section class="card col-4 reveal">
+        <header class="card__head"><h2>设备状态分布</h2></header>
+        <div class="card__body" id="status-body">
+          <div class="flex">
+            <div class="chart-box chart-box--sm" style="width: 180px; flex: none;"><div class="skeleton skeleton--block"></div></div>
+            <div class="spacer">
+              <div class="skeleton skeleton--w60"></div>
+              <div class="skeleton skeleton--w80 mt-12"></div>
+              <div class="skeleton skeleton--w60 mt-12"></div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="skeleton skeleton--w40"></div>
+          <div class="skeleton skeleton--w80 mt-12"></div>
+          <div class="skeleton skeleton--w60 mt-12"></div>
+          <div class="skeleton skeleton--w80 mt-12"></div>
+          <div class="skeleton skeleton--w60 mt-12"></div>
+        </div>
+      </section>
+
+      <!-- 5. 最新告警 -->
+      <section class="card col-7 reveal">
+        <header class="card__head">
+          <h2><i class="ico" data-icon="bell"></i>最新告警</h2>
+          <a class="btn btn--ghost btn--xs" href="alerts.html">查看全部</a>
+        </header>
+        <div class="card__body card__body--flush" id="recent-alerts">
+          <div class="skeleton-stack">
+            <div class="skeleton skeleton--w60"></div>
+            <div class="skeleton skeleton--w80"></div>
+            <div class="skeleton skeleton--w60"></div>
+            <div class="skeleton skeleton--w80"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 区域在线概览 + 6. 快速操作（右侧纵向堆叠，补齐 7 + 5） -->
+      <div class="grid col-5">
+        <section class="card reveal col-12">
+          <header class="card__head"><h2>区域在线概览</h2></header>
+          <div class="card__body card__body--flush" id="region-list">
+            <div class="skeleton-stack">
+              <div class="skeleton skeleton--w60"></div>
+              <div class="skeleton skeleton--w80"></div>
+              <div class="skeleton skeleton--w60"></div>
+              <div class="skeleton skeleton--w80"></div>
+            </div>
+          </div>
+        </section>
+        <section class="card reveal col-12">
+          <header class="card__head"><h2>快速操作</h2></header>
+          <div class="card__body">
+            <div class="flex flex--wrap gap-16">
+              <a class="btn btn--primary" href="devices.html?new=1"><i class="ico" data-icon="plus"></i>新建设备</a>
+              <a class="btn btn--secondary" href="alerts.html"><i class="ico" data-icon="bell"></i>查看告警中心</a>
+              <button class="btn btn--secondary" type="button" data-refresh><i class="ico" data-icon="refresh-cw"></i>刷新总览</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+<!-- ===== PAGE CONTENT END ===== -->
+    </main>
+  </div>
+
+  <button class="api-fab" id="api-fab" type="button" title="查看前后端接口调用记录">
+    <i class="ico" data-icon="terminal"></i><span>API</span><b class="api-fab__count" id="api-fab-count">0</b>
+  </button>
+  <section class="api-panel" id="api-panel" hidden aria-label="接口调用记录">
+    <header class="api-panel__head">
+      <div><strong>接口调用记录</strong><small>前端 → 后端（Mock）实时请求流水</small></div>
+      <div class="api-panel__tools">
+        <button class="btn btn--ghost btn--xs" id="api-clear" type="button"><i class="ico" data-icon="trash-2"></i>清空</button>
+        <button class="btn btn--ghost btn--xs" id="api-reset" type="button" title="恢复初始模拟数据"><i class="ico" data-icon="rotate-ccw"></i>重置数据</button>
+        <button class="app-iconbtn app-iconbtn--sm" id="api-close" type="button" aria-label="关闭"><i class="ico" data-icon="x"></i></button>
+      </div>
+    </header>
+    <div class="api-panel__body">
+      <table class="table table--compact api-table">
+        <thead><tr><th>时间</th><th>方法</th><th>路径</th><th>状态</th><th class="ta-r">耗时</th></tr></thead>
+        <tbody id="api-log-body"></tbody>
+      </table>
+      <div class="api-empty" id="api-log-empty">暂无调用记录</div>
+    </div>
+  </section>
+
+  <div class="toast-root" id="toast-root" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <script src="mock.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="pages/dashboard.js"></script>
+</body>
+</html>

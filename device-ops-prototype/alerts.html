@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>告警中心 · NOVA Ops</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="alerts">
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <aside class="app-nav">
+    <a class="app-brand" href="index.html">
+      <span class="app-brand__logo"><i class="ico" data-icon="box"></i></span>
+      <span class="app-brand__text"><strong>NOVA<em>Ops</em></strong><small>设备运维平台</small></span>
+    </a>
+
+    <nav class="app-menu" aria-label="主导航">
+      <div class="app-menu__label">运维监控</div>
+      <a class="app-menu__item" href="index.html" data-nav="dashboard"><i class="ico" data-icon="layout-dashboard"></i><span>监控总览</span></a>
+      <a class="app-menu__item" href="devices.html" data-nav="devices"><i class="ico" data-icon="server"></i><span>设备管理</span></a>
+      <a class="app-menu__item" href="alerts.html" data-nav="alerts"><i class="ico" data-icon="bell"></i><span>告警中心</span><b class="app-menu__badge" id="nav-alert-badge" hidden></b></a>
+      <div class="app-menu__label">系统</div>
+      <a class="app-menu__item is-disabled" href="javascript:void 0" data-nav="settings" aria-disabled="true"><i class="ico" data-icon="settings"></i><span>系统设置</span><span class="app-menu__soon">规划中</span></a>
+    </nav>
+
+    <div class="app-nav__footer">
+      <div class="app-conn" id="conn-status"><span class="dot dot--success"></span><span id="conn-text">后端服务正常</span></div>
+      <div class="app-conn__meta"><span>API v1 · Mock</span><span id="conn-latency">-- ms</span></div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="app-topbar__title">
+        <h1 id="page-title">告警中心</h1>
+        <span class="app-topbar__sub" id="page-subtitle">告警推送、处置与跟踪</span>
+      </div>
+      <div class="app-topbar__actions">
+        <span class="app-live" id="live-indicator"><span class="dot dot--success dot--pulse"></span>实时推送已连接</span>
+        <label class="app-switch" title="开启后所有接口请求将失败，用于演示前端错误处理与重试">
+          <input type="checkbox" id="fault-toggle">
+          <span class="app-switch__track"></span>
+          <span class="app-switch__text">故障注入</span>
+        </label>
+        <button class="app-iconbtn" id="btn-alerts" type="button" title="告警中心" aria-label="告警中心">
+          <i class="ico" data-icon="bell"></i>
+          <b class="app-iconbtn__badge" id="top-alert-badge" hidden></b>
+        </button>
+        <div class="app-user" id="user-wrap">
+          <button class="app-user__btn" id="user-btn" type="button">
+            <span class="avatar" id="user-avatar">--</span>
+            <span class="app-user__name" id="user-name">--</span>
+            <i class="ico" data-icon="chevron-down"></i>
+          </button>
+          <div class="app-user__menu" id="user-menu" hidden>
+            <div class="app-user__meta"><strong id="user-meta-name">--</strong><span id="user-meta-role">--</span></div>
+            <a href="javascript:void 0" id="btn-logout"><i class="ico" data-icon="log-out"></i>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-content" id="page-content">
+<!-- ===== PAGE CONTENT START ===== -->
+      <div class="card reveal">
+        <div class="card__body">
+          <div class="toolbar">
+            <div class="tabs" id="status-tabs">
+              <a href="javascript:void 0" data-status="" class="is-active">全部<span class="mono" data-count="--">--</span></a>
+              <a href="javascript:void 0" data-status="pending">待处理<span class="mono" data-count="--">--</span></a>
+              <a href="javascript:void 0" data-status="acknowledged">已确认<span class="mono" data-count="--">--</span></a>
+              <a href="javascript:void 0" data-status="resolved">已解决<span class="mono" data-count="--">--</span></a>
+            </div>
+            <select class="select" id="f-level" aria-label="按级别筛选">
+              <option value="">全部级别</option>
+              <option value="critical">严重</option>
+              <option value="warning">警告</option>
+              <option value="info">提示</option>
+            </select>
+            <div class="input-wrap">
+              <i class="ico" data-icon="search"></i>
+              <input class="input" id="f-keyword" type="text" placeholder="搜索告警标题 / 设备 / 编号，回车搜索" autocomplete="off">
+            </div>
+            <span class="spacer"></span>
+            <button class="btn btn--secondary btn--sm" id="btn-refresh" type="button"><i class="ico" data-icon="refresh-cw"></i>刷新</button>
+            <button class="btn btn--secondary btn--sm" id="btn-ack-all" type="button" disabled><i class="ico" data-icon="check-check"></i>全部标记已处理</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card__head">
+          <h2><i class="ico" data-icon="bell"></i>告警列表<small id="list-count">共 -- 条</small></h2>
+        </div>
+        <div class="table-wrap" id="table-wrap">
+          <table class="table" id="alert-table">
+            <thead>
+              <tr>
+                <th>级别</th>
+                <th>告警内容</th>
+                <th>设备</th>
+                <th>时间</th>
+                <th>状态</th>
+                <th class="w-actions">操作</th>
+              </tr>
+            </thead>
+            <tbody id="alert-tbody"></tbody>
+          </table>
+          <div id="table-state"></div>
+        </div>
+        <div id="pager"></div>
+      </div>
+<!-- ===== PAGE CONTENT END ===== -->
+    </main>
+  </div>
+
+  <button class="api-fab" id="api-fab" type="button" title="查看前后端接口调用记录">
+    <i class="ico" data-icon="terminal"></i><span>API</span><b class="api-fab__count" id="api-fab-count">0</b>
+  </button>
+  <section class="api-panel" id="api-panel" hidden aria-label="接口调用记录">
+    <header class="api-panel__head">
+      <div><strong>接口调用记录</strong><small>前端 → 后端（Mock）实时请求流水</small></div>
+      <div class="api-panel__tools">
+        <button class="btn btn--ghost btn--xs" id="api-clear" type="button"><i class="ico" data-icon="trash-2"></i>清空</button>
+        <button class="btn btn--ghost btn--xs" id="api-reset" type="button" title="恢复初始模拟数据"><i class="ico" data-icon="rotate-ccw"></i>重置数据</button>
+        <button class="app-iconbtn app-iconbtn--sm" id="api-close" type="button" aria-label="关闭"><i class="ico" data-icon="x"></i></button>
+      </div>
+    </header>
+    <div class="api-panel__body">
+      <table class="table table--compact api-table">
+        <thead><tr><th>时间</th><th>方法</th><th>路径</th><th>状态</th><th class="ta-r">耗时</th></tr></thead>
+        <tbody id="api-log-body"></tbody>
+      </table>
+      <div class="api-empty" id="api-log-empty">暂无调用记录</div>
+    </div>
+  </section>
+
+  <div class="toast-root" id="toast-root" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <script src="mock.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="pages/alerts.js"></script>
+</body>
+</html>
