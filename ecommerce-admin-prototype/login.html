@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · 云商运营台</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="login">
+  <div class="login-page">
+    <section class="login-brand">
+      <div class="login-brand-inner">
+        <a class="app-logo" href="login.html" style="padding:0;margin-bottom:48px"><span class="app-logo-mark" style="background:rgba(255,255,255,.2)"><i class="ico" data-icon="store" data-size="18"></i></span><span class="app-logo-text" style="color:#fff">云商运营台<small style="color:rgba(255,255,255,.65)">YUNSHANG OPS</small></span></a>
+        <h1>一站式电商运营工作台</h1>
+        <p>商品、订单、库存、会员、营销与财务数据在一个平台协同，帮助运营团队更快做出决策。</p>
+        <div class="login-stats">
+          <div class="stat"><div class="stat-label">本月 GMV</div><div class="stat-value">¥196.8万</div></div>
+          <div class="stat"><div class="stat-label">本月订单</div><div class="stat-value">7,342</div></div>
+          <div class="stat"><div class="stat-label">在售商品</div><div class="stat-value">26</div></div>
+        </div>
+      </div>
+      <div class="login-features login-brand-inner">
+        <div class="login-feature"><i class="ico" data-icon="package" data-size="18"></i><span>商品与库存联动，售罄自动预警</span></div>
+        <div class="login-feature"><i class="ico" data-icon="truck" data-size="18"></i><span>订单发货、物流轨迹一站处理</span></div>
+        <div class="login-feature"><i class="ico" data-icon="bar-chart-3" data-size="18"></i><span>经营数据实时看板与漏斗分析</span></div>
+        <div class="login-feature"><i class="ico" data-icon="shield-check" data-size="18"></i><span>角色权限与操作日志可追溯</span></div>
+      </div>
+    </section>
+    <section class="login-panel">
+      <div class="login-box reveal">
+        <h2>欢迎回来</h2>
+        <div class="sub">请使用您的运营账号登录云商运营台</div>
+        <form id="login-form" class="form" novalidate>
+          <div class="form-item">
+            <label class="form-label" for="username"><span class="required">账号</span></label>
+            <div class="input-wrap"><i class="ico" data-icon="user" data-size="14"></i><input class="input" id="username" name="username" type="text" placeholder="请输入账号" autocomplete="username"></div>
+          </div>
+          <div class="form-item">
+            <label class="form-label" for="password"><span class="required">密码</span></label>
+            <div class="input-affix"><i class="ico" data-icon="lock" data-size="14"></i><input id="password" name="password" type="password" placeholder="请输入密码" autocomplete="current-password"><span class="affix-suffix" id="toggle-pwd" title="显示密码"><i class="ico" data-icon="eye" data-size="14"></i></span></div>
+          </div>
+          <div class="form-item" style="display:flex;align-items:center;justify-content:space-between">
+            <label class="checkbox-label"><input type="checkbox" name="remember" id="remember"> 记住账号</label>
+            <a href="#" id="forgot">忘记密码？</a>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="login-btn">登 录</button>
+        </form>
+        <div class="login-tip"><i class="ico" data-icon="info" data-size="16"></i><div>演示账号：<b>admin</b>　密码：<b>123456</b>　<a href="#" id="fill-demo">一键填入</a></div></div>
+      </div>
+    </section>
+  </div>
+  <div id="app-overlays"></div>
+  <script src="assets/mock.js"></script>
+  <script src="assets/api.js"></script>
+  <script src="assets/icons.js"></script>
+  <script src="assets/components.js"></script>
+  <script src="assets/pages/login.js"></script>
+</body>
+</html>
