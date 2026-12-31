@@ -384,7 +384,7 @@
 | 3 | 领取客户 | 按钮 | - | - | `CrmCustomer:claim` | - | 1 |
 | 2 | 联系人管理 | 菜单 | `/crm/contact` | `/crm/Contact/index` | `CrmContact:list` | `ant-design:user-outlined` | 5 |
 | 3 | 联系人查询 / 新增 / 编辑 / 删除 | 按钮 | - | - | `CrmContact:retrieve` `create` `update` `delete` | - | 1-4 |
-| 2 | 商机管理 | 菜单 | `/crm/opportunity` | `/crm/Opportunity/index` | `CrmOpportunity:list` | `ant-design:opportunity-outlined` | 6 |
+| 2 | 商机管理 | 菜单 | `/crm/opportunity` | `/crm/Opportunity/index` | `CrmOpportunity:list` | `ant-design:aim-outlined` | 6 |
 | 3 | 商机查询 / 新增 / 编辑 / 删除 | 按钮 | - | - | `CrmOpportunity:retrieve` `create` `update` `delete` | - | 1-4 |
 | 3 | 商机分配 / 阶段推进 | 按钮 | - | - | `CrmOpportunity:assign` `stage` | - | 5-6 |
 | 3 | 赢单 / 输单 | 按钮 | - | - | `CrmOpportunity:win` `lose` | - | 7-8 |

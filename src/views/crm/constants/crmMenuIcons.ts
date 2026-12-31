@@ -19,7 +19,7 @@ export const CRM_MENU_ICONS: Record<string, string> = {
   // 联系人管理
   contact: 'ant-design:user-outlined',
   // 商机管理
-  opportunity: 'ant-design:opportunity-outlined',
+  opportunity: 'ant-design:aim-outlined',
   // 商机看板
   opportunityKanban: 'ant-design:appstore-outlined',
   // 跟进记录
