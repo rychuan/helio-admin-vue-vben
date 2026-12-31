@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课程广场 · 知跃课堂</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* 首页专属样式：仅使用 tokens，不新造颜色 / 圆角 / 字号 */
+    .hero { position: relative; overflow: hidden; background: radial-gradient(circle at 1px 1px, rgba(255, 90, 54, .14) 1px, transparent 1.5px) 0 0 / 22px 22px, linear-gradient(180deg, #FFF3E9 0%, var(--bg) 100%); }
+    .hero__inner { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 40px; padding: 56px 0 48px; }
+    .hero__eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: var(--radius-full); background: #fff; border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--primary-deep); box-shadow: var(--shadow-sm); }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 54, .5); } 60% { box-shadow: 0 0 0 6px rgba(255, 90, 54, 0); } }
+    .hero h1 { margin: 16px 0 14px; font-size: 48px; line-height: 1.15; letter-spacing: -.02em; }
+    .hero h1 em { position: relative; display: inline-block; font-style: normal; color: var(--primary); }
+    .hero h1 em::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; z-index: -1; height: 10px; border-radius: 3px; background: var(--accent); transform: rotate(-1deg); }
+    .hero__sub { max-width: 480px; font-size: 17px; color: var(--text-sub); }
+    .hero__search { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; max-width: 560px; margin-top: 24px; padding: 6px 6px 6px 48px; background: #fff; border: 1.5px solid transparent; border-radius: var(--radius-full); box-shadow: var(--shadow-md); }
+    .hero__search:focus-within { border-color: var(--primary); }
+    .hero__search > .icon { position: absolute; left: 18px; color: var(--text-muted); }
+    .hero__search .input { height: 44px; padding: 0; border: 0; background: transparent; box-shadow: none !important; }
+    .hero__stats { display: flex; gap: 32px; margin-top: 28px; }
+    .hero__stats b { display: block; font-family: var(--font-mono); font-size: 24px; letter-spacing: -.02em; color: var(--ink); }
+    .hero__stats span { font-size: 12px; color: var(--text-sub); }
+    .hero__art { position: relative; height: 420px; }
+    .blob { position: absolute; border-radius: 50%; }
+    .blob--1 { top: 50%; left: 50%; width: 340px; height: 340px; background: radial-gradient(circle at 30% 30%, #FFB199, #FF5A36 60%, #E8472A); box-shadow: inset -20px -24px 60px rgba(0, 0, 0, .12); transform: translate(-50%, -50%); }
+    .blob--2 { top: 10px; right: 0; width: 160px; height: 160px; background: radial-gradient(circle at 30% 30%, #7EDCDD, #0F8B8D 65%); }
+    .blob--3 { bottom: 30px; left: 0; width: 90px; height: 90px; background: var(--accent); }
+    .float-card { position: absolute; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; background: #fff; border-radius: 16px; box-shadow: var(--shadow-md); animation: float 5s ease-in-out infinite; }
+    .float-card b { display: block; font-size: 14px; color: var(--ink); } .float-card span { font-size: 12px; color: var(--text-sub); }
+    .float-card--1 { top: 40px; left: 0; animation-delay: .4s; }
+    .float-card--2 { top: 170px; right: -8px; animation-delay: 1.2s; }
+    .float-card--3 { bottom: 40px; left: 30px; animation-delay: .8s; }
+    .float-card--3 .icon.flame { margin-left: 6px; color: var(--primary); }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .hero__badge { position: absolute; right: 40px; bottom: 10px; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--ink); color: #fff; border-radius: var(--radius-full); font-size: 12px; line-height: 1.3; box-shadow: var(--shadow-md); transform: rotate(4deg); }
+    .hero__badge .icon { color: var(--accent); }
+    .cat-row { display: flex; gap: 10px; margin-bottom: 8px; padding: 4px 0 8px; overflow-x: auto; }
+    .cat-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1.5px solid var(--border); border-radius: var(--radius-full); background: #fff; font-size: 14px; font-weight: 600; color: var(--text-sub); white-space: nowrap; transition: all .15s; }
+    .cat-chip:hover { color: var(--ink); border-color: var(--border-strong); transform: translateY(-1px); }
+    .cat-chip.active { color: #fff; background: var(--ink); border-color: var(--ink); }
+    .cat-chip.active .icon { color: var(--accent); }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feature { display: flex; gap: 14px; padding: 20px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .feature__icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; }
+    .feature b { display: block; margin-bottom: 2px; font-size: 15px; color: var(--ink); } .feature span { font-size: 13px; color: var(--text-sub); }
+    @media (max-width: 1024px) {
+      .hero__inner { grid-template-columns: 1fr; padding: 40px 0; }
+      .hero__art { display: none; }
+      .hero h1 { font-size: 40px; }
+    }
+    @media (max-width: 768px) { .features { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 32px; }
+      .hero__stats { gap: 20px; }
+      .hero__search .btn { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body data-surface="client" data-page="home">
+<main class="site-main">
+
+  <!-- 首屏 -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <span class="hero__eyebrow"><i class="dot-live"></i> 冬季学习季 · 新课上线，限时 6 折起</span>
+        <h1>学一招，<em>跃</em>一程<br>把想学的变成会做的</h1>
+        <p class="hero__sub">行业一线讲师带练的实战课程，从零基础到独立完成项目，学完就能用在工作里。</p>
+        <form class="hero__search" id="hero-search" role="search">
+          <span class="icon-placeholder"></span>
+          <input class="input" type="search" name="q" placeholder="搜索课程、讲师或关键词，如「Python」「Figma」" aria-label="搜索课程">
+          <button class="btn btn-primary" type="submit">搜索</button>
+        </form>
+        <div class="hero__stats">
+          <div><b>128</b><span>门实战课程</span></div>
+          <div><b>6.8万</b><span>注册学员</span></div>
+          <div><b>4.8</b><span>平均评分</span></div>
+        </div>
+      </div>
+      <div class="hero__art" aria-hidden="true">
+        <div class="blob blob--1"></div>
+        <div class="blob blob--2"></div>
+        <div class="blob blob--3"></div>
+        <div class="float-card float-card--1"><span class="stat-card__icon bg-coral" data-icon="code"></span><div><b>Python 实战</b><span>项目实战 · 作业批改</span></div></div>
+        <div class="float-card float-card--2"><span class="stat-card__icon bg-teal" data-icon="palette"></span><div><b>Figma 精通</b><span>4.7 分 · 6150 人在学</span></div></div>
+        <div class="float-card float-card--3" id="hero-user"></div>
+        <div class="hero__badge" data-icon="badge-check"><span>结业可获<br>电子证书</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 课程广场 -->
+  <section class="section" id="courses">
+    <div class="container">
+      <div class="row row--between row--wrap reveal" style="--i:0">
+        <div>
+          <h2 style="font-size:28px">精选好课</h2>
+          <p class="muted" style="margin-top:4px;font-size:14px">按分类浏览，或直接搜索你感兴趣的主题</p>
+        </div>
+        <span class="muted" id="course-count" style="font-size:13px"></span>
+      </div>
+      <div class="cat-row reveal" style="--i:1" id="cat-row"></div>
+      <div class="filters reveal" style="--i:2">
+        <div class="segmented" id="sort-seg">
+          <button type="button" data-sort="hot" class="active">最热</button>
+          <button type="button" data-sort="new">最新</button>
+          <button type="button" data-sort="rating">好评</button>
+          <button type="button" data-sort="price-asc">价格从低到高</button>
+          <button type="button" data-sort="price-desc">价格从高到低</button>
+        </div>
+        <select class="select" id="level-select" aria-label="难度筛选">
+          <option value="all">全部难度</option>
+          <option value="入门">入门</option>
+          <option value="进阶">进阶</option>
+          <option value="高级">高级</option>
+        </select>
+      </div>
+      <div class="grid" id="course-grid" aria-live="polite"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </section>
+
+  <!-- 平台保障 -->
+  <section class="section" style="padding-top:8px">
+    <div class="container features">
+      <div class="feature reveal" style="--i:0"><span class="feature__icon bg-coral" data-icon="badge-check"></span><div><b>结业电子证书</b><span>完成全部课时并通过作业考核，即可获得可验证的结业证书</span></div></div>
+      <div class="feature reveal" style="--i:1"><span class="feature__icon bg-teal" data-icon="headphones"></span><div><b>助教 1 对 1 答疑</b><span>购课后加入班级群，工作日 12 小时内响应你的提问</span></div></div>
+      <div class="feature reveal" style="--i:2"><span class="feature__icon bg-amber" data-icon="infinity"></span><div><b>永久回看</b><span>课程一次购买，终身有效，后续更新内容免费学习</span></div></div>
+    </div>
+  </section>
+</main>
+
+<script src="icons.js"></script>
+<script src="mock.js"></script>
+<script src="state.js"></script>
+<script src="api.js"></script>
+<script src="shell.js"></script>
+<script>
+  /* 首页脚本：分类 / 搜索 / 排序 / 分页 / 收藏 */
+  const params = new URLSearchParams(location.search);
+  const CAT_COLOR = { '编程开发': 'coral', '设计创意': 'teal', '数据分析': 'amber', '职场技能': 'blue', '语言学习': 'green', '摄影剪辑': 'gray' };
+  const query = { category: params.get('cat') || 'all', level: 'all', keyword: params.get('q') || '', sort: 'hot', page: 1, pageSize: 8 };
+
+  const $grid = document.getElementById('course-grid');
+  const $pager = document.getElementById('pagination');
+  const $count = document.getElementById('course-count');
+  const $heroSearch = document.getElementById('hero-search');
+
+  // 静态图标占位 → 注入 SVG
+  document.querySelectorAll('[data-icon]').forEach(el => { el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon, el.classList.contains('hero__badge') ? 28 : 24)); });
+  $heroSearch.querySelector('.icon-placeholder').outerHTML = icon('search', 20);
+  const user = state.user;
+  if (user) document.getElementById('hero-user').innerHTML = `${ui.avatar(user.nickname, 40)}<div><b>${esc(user.nickname)}</b><span>已连续学习 14 天</span></div>${icon('flame', 22)}`;
+  if (query.keyword) $heroSearch.querySelector('input').value = query.keyword;
+
+  // 分类行
+  const catRow = document.getElementById('cat-row');
+  catRow.innerHTML = `<button type="button" class="cat-chip ${query.category === 'all' ? 'active' : ''}" data-cat="all">${icon('layout-grid', 18)} 全部</button>` +
+    DB.categories.map(c => `<button type="button" class="cat-chip ${String(query.category) === String(c.id) ? 'active' : ''}" data-cat="${c.id}">${icon(c.icon, 18)} ${c.name}</button>`).join('');
+  catRow.addEventListener('click', e => {
+    const btn = e.target.closest('.cat-chip'); if (!btn) return;
+    query.category = btn.dataset.cat; query.page = 1;
+    catRow.querySelectorAll('.cat-chip').forEach(b => b.classList.toggle('active', b === btn));
+    loadCourses();
+  });
+
+  // 排序 / 难度 / 搜索
+  document.getElementById('sort-seg').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-sort]'); if (!btn) return;
+    query.sort = btn.dataset.sort; query.page = 1;
+    document.querySelectorAll('#sort-seg button').forEach(b => b.classList.toggle('active', b === btn));
+    loadCourses();
+  });
+  document.getElementById('level-select').addEventListener('change', e => { query.level = e.target.value; query.page = 1; loadCourses(); });
+  $heroSearch.addEventListener('submit', e => {
+    e.preventDefault();
+    query.keyword = e.target.q.value.trim(); query.page = 1;
+    loadCourses();
+    document.getElementById('courses').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  function cardHtml(c, i) {
+    const wished = state.isWished(c.id);
+    return `<article class="course-card reveal" style="--i:${i}">
+      <a href="course.html?id=${c.id}" aria-label="${esc(c.title)}">${ui.cover(c)}</a>
+      <div class="course-card__body">
+        <div class="row row--between"><span class="tag tag--${CAT_COLOR[c.category] || 'gray'}">${c.category}</span>${ui.levelTag(c.level)}</div>
+        <a class="course-card__title" href="course.html?id=${c.id}">${esc(c.title)}</a>
+        <div class="course-card__meta">
+          ${ui.renderStars(c.rating, 14, false)}<span>${c.rating.toFixed(1)}</span>
+          <span>${icon('users', 14)} ${fmt.num(c.students)} 人在学</span>
+          <span>${icon('book-open', 14)} ${c.lessons} 节</span>
+        </div>
+        <div class="course-card__teacher">${ui.avatar(c.teacher.name, 26)} ${esc(c.teacher.name)} · ${esc(c.teacher.title)}</div>
+        <div class="course-card__foot">${ui.price(c)}<button type="button" class="wish-btn ${wished ? 'active' : ''}" data-wish="${c.id}" aria-label="${wished ? '取消收藏' : '收藏'}">${icon('heart', 22)}</button></div>
+      </div>
+    </article>`;
+  }
+
+  async function loadCourses() {
+    $grid.innerHTML = ui.skeletonCards(4);
+    $pager.innerHTML = '';
+    const res = await api.listCourses(query);
+    const { list, total } = res.data;
+    $count.textContent = `共 ${total} 门课程`;
+    $grid.innerHTML = list.length
+      ? list.map(cardHtml).join('')
+      : ui.emptyState({ icon: 'search-x', title: '没有找到匹配的课程', text: '换个关键词试试，或者浏览全部课程。', action: '<button class="btn btn-primary" id="clear-filter">查看全部课程</button>' });
+    const clear = document.getElementById('clear-filter');
+    if (clear) clear.addEventListener('click', () => {
+      Object.assign(query, { category: 'all', level: 'all', keyword: '', page: 1 });
+      $heroSearch.querySelector('input').value = '';
+      document.getElementById('level-select').value = 'all';
+      catRow.querySelectorAll('.cat-chip').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+      loadCourses();
+    });
+    $grid.querySelectorAll('[data-wish]').forEach(btn => btn.addEventListener('click', e => {
+      e.preventDefault();
+      const added = state.toggleWish(btn.dataset.wish);
+      btn.classList.toggle('active', added);
+      ui.toast(added ? '已加入收藏' : '已取消收藏', 'info');
+    }));
+    ui.pagination($pager, { total, page: query.page, pageSize: query.pageSize, onChange: p => { query.page = p; loadCourses(); $grid.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+  }
+  loadCourses();
+</script>
+</body>
+</html>
