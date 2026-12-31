@@ -1,4 +1,4 @@
-/* product-detail.js —— 商品详情：基本信息与经营指标、SKU 列表与明细（改价）、近 30 日销售趋势、库存分布、编辑/上下架/复制 */
+/* product-detail.js —— 商品详情：基本信息与经营指标、SKU 缩略图与明细（改价）、近 30 日销量、库存分布、编辑/上下架/复制 */
 (function () {
   const A = window.A;
   const page = A.$('#page');
@@ -10,7 +10,7 @@
   const isInteger = v => v === '' || Number.isInteger(Number(v));
   function categoryOptions() {
     const opts = [];
-    categories.forEach(c => { opts.push({ value: c.id, label: c.name }); (c.children || []).forEach(s => opts.push({ value: s.id, label: '\u3000\u3000' + s.name })); });
+    categories.forEach(c => { opts.push({ value: c.id, label: c.name }); (c.children || []).forEach(s => opts.push({ value: s.id, label: '\u3000\u3000\u2014 ' + s.name })); });
     return opts;
   }
   function findCategory(id) {
@@ -40,10 +40,11 @@
     const trend = salesTrend(p); const peak = trend.reduce((m, t) => t.qty > m.qty ? t : m, trend[0]) || { qty: 0, date: '-' };
     const stockRows = A.db.stocks.filter(s => s.productId === p.id).map(s => Object.assign({}, s, { key: s.skuId + '|' + s.warehouseId }));
     const catText = p.categoryName ? `${A.esc(p.categoryName)}${p.subCategoryName ? ' / ' + A.esc(p.subCategoryName) : ''}` : '未分类';
+    const active = activeSku(p);
     page.innerHTML = `
       <div class="${rv(1).trim()}">
-        <div class="mb-8"><a class="cell-link" href="products.html">${A.icon('arrow-left', 12)} 返回商品列表</a></div>
         ${A.pageHeader(`${A.esc(p.name)} ${A.productTag(p.status)}`, `商品编号 ${A.esc(p.sn)} · 分类 ${catText} · 创建于 ${A.fmt.date(p.createdAt)}`, `
+          <a class="btn" href="products.html">${A.icon('arrow-left', 14)}返回商品列表</a>
           <button class="btn" data-act="edit">${A.icon('pencil', 14)}编辑</button>
           <button class="btn" data-act="toggle">${p.status === 'on' ? A.icon('arrow-down', 14) + '下架' : A.icon('arrow-up', 14) + '上架'}</button>
           <button class="btn" data-act="copy">${A.icon('copy', 14)}复制商品</button>`)}
@@ -51,9 +52,10 @@
       <div class="grid-1-2">
         <div class="card${rv(2)}"><div class="card-head"><div class="card-title">${A.icon('image')}商品图与规格</div><div class="card-extra"><span class="text-ter fs-12">共 ${p.skus.length} 个 SKU</span></div></div>
           <div class="card-body">
-            <div style="display:flex;justify-content:center;padding:8px 0 20px">${A.thumb(p.cover, 'thumb-xl')}</div>
-            <div class="text-sub mb-8">点击规格查看对应价格与库存</div>
-            <div class="sub-nav">${p.skus.map(s => `<div class="sub-nav-item${s.id === activeSkuId ? ' active' : ''}" data-sku="${s.id}">${A.thumb(p.cover, 'thumb-sm')}<span class="flex-1" style="min-width:0">${A.esc(s.spec)}</span><span class="num text-sub">${A.fmt.money(s.price)}</span><span class="num text-ter fs-12" style="width:64px;text-align:right">库存 ${A.fmt.num(s.stock)}</span></div>`).join('')}</div>
+            <div style="display:flex;justify-content:center;padding:8px 0 20px" id="pd-main-thumb">${A.thumb(skuCover(p, active), 'thumb-xl')}</div>
+            <div class="text-sub mb-8">点击缩略图切换规格</div>
+            <div class="thumb-gallery" id="pd-gallery">${p.skus.map(s => `<div class="thumb-gallery-item${s.id === active.id ? ' active' : ''}" data-sku="${s.id}" title="${A.esc(s.spec)}" style="cursor:pointer;border-radius:var(--radius-lg);overflow:hidden;box-shadow:${s.id === active.id ? '0 0 0 2px var(--primary)' : 'none'}">${A.thumb(skuCover(p, s))}</div>`).join('')}</div>
+            <div id="pd-sku-caption" class="mt-16"></div>
           </div></div>
         <div class="card${rv(3)}"><div class="card-head"><div class="card-title">${A.icon('file-text')}基本信息</div></div>
           <div class="card-body">
@@ -79,20 +81,19 @@
       <div class="grid-2 mt-16">
         <div class="card${rv(3)}"><div class="card-head"><div class="card-title">${A.icon('layers')}SKU 明细</div><div class="card-extra"><span class="text-ter fs-12">SKU 库存合计 ${A.fmt.num(p.skus.reduce((s, x) => s + x.stock, 0))} 件</span></div></div>
           <div class="card-body no-pad"><div id="sku-table"></div></div></div>
-        <div class="card${rv(4)}"><div class="card-head"><div class="card-title">${A.icon('trending-up')}近 30 日销售趋势</div><div class="card-extra"><span class="text-ter fs-12 num">日均 ${A.fmt.num(Math.round(p.sales / 30))} 件 · 峰值 ${peak.qty} 件（${peak.date}）</span></div></div>
+        <div class="card${rv(4)}"><div class="card-head"><div class="card-title">${A.icon('trending-up')}近 30 日销量</div><div class="card-extra"><span class="text-ter fs-12 num">日均 ${A.fmt.num(Math.round(p.sales / 30))} 件 · 峰值 ${peak.qty} 件（${peak.date}）</span></div></div>
           <div class="card-body">
             <div id="trend-spark"></div>
             <div class="text-ter fs-12 mt-8">按平台成交趋势估算的每日销量分布，仅供参考</div>
-            <div class="divider"></div>
-            <div class="flex items-center gap-8 mb-8"><span class="text-sub">库存分布</span><span class="flex-1"></span><a class="fs-12" href="inventory.html?keyword=${encodeURIComponent(p.name)}">前往库存管理 ${A.icon('arrow-right', 12)}</a></div>
-            <div id="stock-table"></div>
           </div></div>
-      </div>`;
+      </div>
+      <div class="card mt-16${rv(4)}"><div class="card-head"><div class="card-title">${A.icon('archive')}库存分布</div><div class="card-extra"><span class="text-ter fs-12">共 ${stockRows.length} 个仓库存有该商品</span><a class="fs-12" href="inventory.html?keyword=${encodeURIComponent(p.name)}">前往库存管理 ${A.icon('arrow-right', 12)}</a></div></div>
+        <div class="card-body no-pad"><div id="stock-table"></div></div></div>`;
     firstRender = false;
 
     A.table(A.$('#sku-table'), {
       columns: [
-        { title: '规格', render: s => `<div class="cell-flex">${A.thumb(p.cover, 'thumb-sm')}<span>${A.esc(s.spec)}</span></div>` },
+        { title: '规格', render: s => `<div class="cell-flex">${A.thumb(skuCover(p, s), 'thumb-sm')}<span>${A.esc(s.spec)}</span></div>` },
         { title: '价格', align: 'right', render: s => `<span class="num">${A.fmt.money(s.price)}</span>` },
         { title: '库存', align: 'right', render: s => `<span class="num${s.stock <= ALERT_QTY ? ' text-danger' : ''}">${A.fmt.num(s.stock)}</span>` },
         { title: '销量', align: 'right', render: s => `<span class="num">${A.fmt.num(s.sales)}</span>` },
@@ -103,14 +104,23 @@
     A.chart.spark(A.$('#trend-spark'), trend.map(t => t.qty), 'var(--primary)', 48);
     A.table(A.$('#stock-table'), {
       columns: [
-        { title: '仓库', render: s => A.esc(whName(s.warehouseId)) },
+        { title: '仓库', render: s => `<div class="cell-flex">${A.icon('archive', 14)}<span>${A.esc(whName(s.warehouseId))}</span></div>` },
+        { title: '规格', render: s => A.esc(s.spec) },
         { title: '库存', align: 'right', render: s => `<span class="num">${A.fmt.num(s.qty)}</span>` },
         { title: '锁定', align: 'right', render: s => `<span class="num text-ter">${A.fmt.num(s.locked)}</span>` },
         { title: '可用', align: 'right', render: s => `<span class="num strong">${A.fmt.num(s.qty - s.locked)}</span>` },
-        { title: '预警', render: s => s.qty <= s.alertQty ? A.tag('red', '低于预警') : A.tag('green', '正常') }
+        { title: '预警', render: s => s.qty <= s.alertQty ? A.tag('red', '低于预警', 'alert-triangle') : A.tag('green', '正常', 'check-circle') }
       ],
       rows: stockRows, rowKey: 'key', emptyText: '该商品暂无库存记录，请先入库', emptyIcon: 'archive'
     });
+    renderCaption(p, active);
+  }
+  /* 当前选中 SKU：缩略图标签取规格首段（如「曜石黑 / 标准版」→「曜石黑」） */
+  function activeSku(p) { return p.skus.find(s => s.id === activeSkuId) || p.skus[0] || {}; }
+  function skuCover(p, s) { return Object.assign({}, p.cover, { label: String((s && s.spec) || p.name).split(' / ')[0].slice(0, 4) }); }
+  function renderCaption(p, s) {
+    const cap = A.$('#pd-sku-caption'); if (!cap) return;
+    cap.innerHTML = s && s.id ? `<div class="flex items-center gap-12 flex-wrap"><span class="strong">${A.esc(s.spec)}</span><span class="num">${A.fmt.money(s.price)}</span><span class="text-sub num">库存 ${A.fmt.num(s.stock)} 件</span><span class="text-ter num fs-12">已售 ${A.fmt.num(s.sales)}</span></div>` : '';
   }
 
   /* ---------- 操作 ---------- */
@@ -128,7 +138,7 @@
         { name: 'stock', label: '库存（件）', type: 'number', required: true, min: 0, placeholder: '0', validator: v => isInteger(v) || '库存必须为非负整数' },
         { name: 'spec', label: '默认规格', placeholder: '默认规格', tip: '修改后同步更新首个 SKU 的规格名称与价格' },
         { name: 'weight', label: '重量（克）', type: 'number', min: 0, placeholder: '如 500' },
-        { name: 'status', label: '上架状态', type: 'radio', options: statusOptions, validator: (v, all) => v === 'on' && !(Number(all.stock) > 0) ? '库存为 0 的商品不能设为上架' : true },
+        { name: 'status', label: '上架状态', type: 'radio', options: statusOptions, validator: (v, all) => v === 'on' && all.stock !== '' && !(Number(all.stock) > 0) ? '库存为 0 的商品不能设为上架' : true },
         { name: 'description', label: '商品描述', type: 'textarea', full: true, rows: 3, placeholder: '请填写商品卖点、材质、规格参数等信息' }
       ],
       values: { name: p.name, categoryId: p.categoryId, price: p.price, stock: p.stock, spec: firstSku ? firstSku.spec : '', weight: p.weight, status: p.status, description: p.description || '' },
@@ -171,7 +181,7 @@
     const p = data.product; const first = p.skus[0] || {};
     const res = await A.api.saveProduct({ name: `${p.name}（副本）`, categoryId: p.categoryId, price: p.price, stock: p.stock, spec: first.spec || '默认规格', weight: p.weight, status: 'off', description: p.description || '' });
     if (res.code !== 0) { A.toast.error(res.message); return; }
-    A.toast.success(`已复制为新商品「${res.data.name}」（${res.data.sn}），当前为下架状态`);
+    A.toast.success(`已复制为草稿「${res.data.name}」（${res.data.sn}），当前为下架状态，可在商品列表中编辑上架`);
   }
 
   A.delegate(page, '[data-act]', 'click', async (e, el) => {
@@ -181,9 +191,12 @@
     else if (act === 'copy') await copyProduct();
     else if (act === 'price') { const sku = data.product.skus.find(s => s.id === el.dataset.id); if (sku) openPrice(sku); }
   });
-  A.delegate(page, '[data-sku]', 'click', (e, el) => {
-    activeSkuId = el.dataset.sku;
-    A.$$('.sub-nav-item', page).forEach(x => x.classList.toggle('active', x.dataset.sku === activeSkuId));
+  A.delegate(page, '.thumb-gallery-item', 'click', (e, el) => {
+    const p = data.product; const s = p.skus.find(x => x.id === el.dataset.sku); if (!s) return;
+    activeSkuId = s.id;
+    A.$$('.thumb-gallery-item', page).forEach(x => { const on = x.dataset.sku === activeSkuId; x.classList.toggle('active', on); x.style.boxShadow = on ? '0 0 0 2px var(--primary)' : 'none'; });
+    A.$('#pd-main-thumb').innerHTML = A.thumb(skuCover(p, s), 'thumb-xl');
+    renderCaption(p, s);
   });
 
   async function load() {

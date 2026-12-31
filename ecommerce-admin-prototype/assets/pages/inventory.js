@@ -14,7 +14,7 @@
   function renderShell() {
     page.innerHTML = `
       <div id="iv-ph" class="reveal d1"></div>
-      <div class="card reveal d2"><div class="card-body" id="iv-stats"></div></div>
+      <div class="kpi-grid reveal d2" id="iv-stats"></div>
       <div class="reveal d3"><div id="iv-tabs"></div></div>
       <div id="iv-panel"></div>`;
     A.tabs(A.$('#iv-tabs'), [{ key: 'overview', label: '库存概览' }, { key: 'flows', label: '出入库流水' }], state.tab, k => { state.tab = k; renderPanel(); });
@@ -23,8 +23,8 @@
   function renderHeader() {
     const st = state.stats;
     const desc = st
-      ? `共 <b class="num">${A.fmt.num(st.skuCount)}</b> 个 SKU，<b class="num${st.alertCount ? ' text-danger' : ''}">${A.fmt.num(st.alertCount)}</b> 个低于预警`
-      : '正在统计库存数据…';
+      ? `多仓库存与出入库流水 · 共 <b class="num">${A.fmt.num(st.skuCount)}</b> 个 SKU，<b class="num${st.alertCount ? ' text-danger' : ''}">${A.fmt.num(st.alertCount)}</b> 个低于预警`
+      : '多仓库存与出入库流水';
     A.$('#iv-ph').innerHTML = A.pageHeader('库存管理', desc, `
       <button class="btn" data-act="alert-qty">${A.icon('alert-triangle', 14)}设置预警阈值</button>
       <button class="btn btn-primary" data-act="in">${A.icon('download', 14)}入库</button>
@@ -32,10 +32,15 @@
   }
   function renderStats() {
     const el = A.$('#iv-stats');
-    if (!state.stats) { el.innerHTML = A.skeleton(1, { widths: [60] }); return; }
+    if (!state.stats) { el.innerHTML = '<div class="skeleton-line skeleton-card" style="height:118px"></div>'.repeat(4); return; }
     const st = state.stats;
-    const item = (label, value, unit, danger, border) => `<div class="stat flex-1${border ? ' has-border' : ''}"><div class="stat-label">${label}</div><div class="stat-value${danger ? ' text-danger' : ''}">${A.fmt.num(value)}<small>${unit}</small></div></div>`;
-    el.innerHTML = `<div class="stat-row">${item('SKU 数', st.skuCount, '个', false, false)}${item('库存总量', st.totalQty, '件', false, true)}${item('预警 SKU', st.alertCount, '个', st.alertCount > 0, true)}${item('仓库数', st.warehouseCount, '个', false, true)}</div>`;
+    const kpis = [
+      { title: 'SKU 数', value: A.fmt.num(st.skuCount), icon: 'package', tone: '', foot: `${A.db.warehouses.length} 个仓库的在库 SKU 记录` },
+      { title: '总库存', value: A.fmt.num(st.totalQty), unit: '件', icon: 'archive', tone: 'green', foot: '所有仓库现存商品总量' },
+      { title: '预警数', value: A.fmt.num(st.alertCount), unit: '个', icon: 'alert-triangle', tone: 'red', foot: st.alertCount ? '库存低于预警阈值，请及时补货' : '库存充足，暂无预警' },
+      { title: '仓库数', value: A.fmt.num(st.warehouseCount), unit: '个', icon: 'truck', tone: 'orange', foot: A.db.warehouses.map(w => w.name).join(' · ') }
+    ];
+    el.innerHTML = kpis.map(k => `<div class="kpi"><div class="kpi-head"><span>${k.title}</span><span class="kpi-icon ${k.tone}">${A.icon(k.icon, 20)}</span></div><div class="kpi-value">${k.value}${k.unit ? `<small>${k.unit}</small>` : ''}</div><div class="kpi-foot"><span>${k.foot}</span></div></div>`).join('');
   }
   function renderPanel() {
     const el = A.$('#iv-panel');
@@ -83,6 +88,7 @@
     if (res.code !== 0) { A.toast.error(res.message); return; }
     state.list = res.data.list; state.stats = res.data.stats;
     renderHeader(); renderStats();
+    if (!tbl.isConnected) return; // 请求期间已切换到其它页签
     A.table(tbl, overviewOpts());
     const alerts = state.list.filter(isAlert).length;
     A.$('#ov-summary').innerHTML = `共 <b class="num">${A.fmt.num(state.list.length)}</b> 条库存记录${alerts ? `，其中 <b class="num text-danger">${A.fmt.num(alerts)}</b> 条低于预警` : ''}`;
@@ -91,7 +97,7 @@
   /* ---------- 入库 / 出库 ---------- */
   function openAdjust(type, preset) {
     const isIn = type === 'in';
-    const products = A.db.products.filter(p => p.status !== 'off');
+    const products = A.db.products;
     const m = A.formModal({
       title: isIn ? '商品入库' : '商品出库', width: 560, okText: isIn ? '确认入库' : '确认出库',
       fields: [
@@ -126,7 +132,7 @@
   function openAlertQty() {
     A.formModal({
       title: '设置库存预警阈值', width: 440, okText: '保存',
-      fields: [{ name: 'qty', label: '预警阈值（件）', type: 'number', required: true, min: 1, validator: v => v === '' || Number.isInteger(Number(v)) || '阈值必须为整数', tip: '任一仓库的 SKU 库存低于该值时标记为预警，保存后对所有 SKU 生效' }],
+      fields: [{ name: 'qty', label: '预警阈值（件）', type: 'number', required: true, min: 0, placeholder: '如 50', validator: v => v === '' || Number.isInteger(Number(v)) || '阈值必须为整数', tip: '任一仓库的 SKU 库存不高于该值时标记为预警，保存后对所有 SKU 生效' }],
       values: { qty: (A.db.settings.notify && A.db.settings.notify.stockAlertQty) || 50 },
       onOk: async v => {
         const res = await A.api.setAlertQty(v.qty);
@@ -142,7 +148,7 @@
     return Object.assign({
       columns: [
         { title: '时间', render: f => `<span class="num text-sub">${A.fmt.date(f.time)}</span>` },
-        { title: '类型', render: f => f.type === 'in' ? A.tag('green', '入库', 'download') : A.tag('orange', '出库', 'upload') },
+        { title: '类型', render: f => f.type === 'in' ? A.tag('green', '入库', 'download') : A.tag('red', '出库', 'upload') },
         { title: '商品', render: f => `<div>${A.esc(f.productName)}</div><div class="row-sub">${A.esc(f.spec)}</div>` },
         { title: '数量', align: 'right', render: f => `<span class="num strong ${f.type === 'in' ? 'text-success' : 'text-danger'}">${f.type === 'in' ? '+' : '-'}${A.fmt.num(f.qty)}</span>` },
         { title: '仓库', render: f => A.esc(whName(f.warehouseId)) },
@@ -159,6 +165,7 @@
     const res = await A.api.fetchStockFlows({ page: state.flowPage, pageSize: state.flowPageSize, type: state.flowType });
     if (res.code !== 0) { A.toast.error(res.message); return; }
     state.flowList = res.data.list; state.flowTotal = res.data.total;
+    if (!tbl.isConnected) return; // 请求期间已切换到其它页签
     A.table(tbl, flowOpts());
     A.pagination(A.$('#flow-pager'), { total: state.flowTotal, page: state.flowPage, pageSize: state.flowPageSize, onChange: (p, ps) => { state.flowPage = p; state.flowPageSize = ps; loadFlows(); } });
   }

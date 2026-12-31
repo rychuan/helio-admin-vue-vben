@@ -71,8 +71,17 @@
   A.steps = (current, steps) => `<div class="steps">${steps.map((s, i) => `<div class="step ${i < current ? 'done' : ''} ${i === current ? 'active' : ''}"><div class="step-icon">${i < current ? A.icon('check', 14) : i + 1}</div><div class="step-title">${A.esc(s)}</div></div>`).join('')}</div>`;
   A.timeline = items => `<div class="timeline">${items.map((it, i) => `<div class="timeline-item ${i === 0 ? 'active' : ''} ${it.done ? 'done' : ''}"><span class="timeline-dot"></span><div class="timeline-time">${A.esc(it.time)}</div><div class="timeline-text">${A.esc(it.text)}</div></div>`).join('')}</div>`;
   A.desc = (items, { cols = 2, title = '' } = {}) => `${title ? `<div class="desc-title">${A.esc(title)}</div>` : ''}<div class="desc ${cols === 1 ? 'desc-1' : cols === 3 ? 'desc-3' : ''}">${items.map(i => `<div class="desc-item"><span class="desc-label">${A.esc(i.label)}</span><span class="desc-value">${i.html ? i.value : A.esc(i.value)}</span></div>`).join('')}</div>`;
-  A.tabs = (el, tabs, active, onChange) => { el.classList.add('tabs'); el.innerHTML = tabs.map(t => `<div class="tab ${t.key === active ? 'active' : ''}" data-tab="${t.key}">${A.esc(t.label)}${t.count !== undefined && t.count !== null ? `<span class="tab-count">${t.count}</span>` : ''}</div>`).join(''); el.onclick = e => { const t = e.target.closest('.tab'); if (t && t.dataset.tab !== active) onChange(t.dataset.tab); }; };
-  A.segmented = (el, opts, active, onChange) => { el.classList.add('segmented'); el.innerHTML = opts.map(o => `<button type="button" class="${o.key === active ? 'active' : ''}" data-seg="${o.key}">${A.esc(o.label)}</button>`).join(''); el.onclick = e => { const b = e.target.closest('[data-seg]'); if (b && b.dataset.seg !== active) onChange(b.dataset.seg); }; };
+  /* 页签/分段器：自身维护 active 状态（切换后再次点击其它项仍会触发 onChange） */
+  A.tabs = (el, tabs, active, onChange) => {
+    el.classList.add('tabs'); el.__active = active;
+    el.innerHTML = tabs.map(t => `<div class="tab ${t.key === active ? 'active' : ''}" data-tab="${t.key}">${A.esc(t.label)}${t.count !== undefined && t.count !== null ? `<span class="tab-count">${t.count}</span>` : ''}</div>`).join('');
+    el.onclick = e => { const t = e.target.closest('.tab'); if (!t) return; const k = t.dataset.tab; if (k === el.__active) return; el.__active = k; $$('.tab', el).forEach(x => x.classList.toggle('active', x.dataset.tab === k)); onChange(k); };
+  };
+  A.segmented = (el, opts, active, onChange) => {
+    el.classList.add('segmented'); el.__active = active;
+    el.innerHTML = opts.map(o => `<button type="button" class="${o.key === active ? 'active' : ''}" data-seg="${o.key}">${A.esc(o.label)}</button>`).join('');
+    el.onclick = e => { const b = e.target.closest('[data-seg]'); if (!b) return; const k = b.dataset.seg; if (k === el.__active) return; el.__active = k; $$('[data-seg]', el).forEach(x => x.classList.toggle('active', x.dataset.seg === k)); onChange(k); };
+  };
   A.progress = (pct, color = '') => `<div class="progress"><div class="progress-bar"><div class="progress-inner ${color}" style="width:${Math.max(0, Math.min(100, pct))}%"></div></div><span class="progress-text">${Math.round(pct)}%</span></div>`;
 
   /* ---------- Toast ---------- */
@@ -192,7 +201,7 @@
         case 'switch': return `<label class="switch"><input type="checkbox" id="${id}" name="${f.name}" ${v ? 'checked' : ''}><span class="track"></span></label>${f.hint ? `<span class="text-ter fs-12" style="margin-left:12px">${A.esc(f.hint)}</span>` : ''}`;
         case 'radio': return `<div class="radio-group">${(f.options || []).map(o => `<label><input type="radio" name="${f.name}" value="${A.esc(o.value)}" ${String(o.value) === String(v ?? '') ? 'checked' : ''}> ${A.esc(o.label)}</label>`).join('')}</div>`;
         case 'date': return `<input class="input" type="date" id="${id}" name="${f.name}" value="${A.esc(v ?? '')}" ${required}>`;
-        case 'number': return `<input class="input" type="number" id="${id}" name="${f.name}" value="${A.esc(v ?? '')}" placeholder="${A.esc(f.placeholder || '请输入')}" ${f.step ? `step="${f.step}"` : ''} ${required}>`;
+        case 'number': return `<input class="input" type="number" id="${id}" name="${f.name}" value="${A.esc(v ?? '')}" placeholder="${A.esc(f.placeholder || '请输入')}" ${f.min !== undefined ? `min="${f.min}"` : ''} ${f.max !== undefined ? `max="${f.max}"` : ''} ${f.step ? `step="${f.step}"` : ''} ${f.disabled ? 'disabled' : ''} ${required}>`;
         case 'password': return `<input class="input" type="password" id="${id}" name="${f.name}" value="${A.esc(v ?? '')}" placeholder="${A.esc(f.placeholder || '请输入')}" autocomplete="new-password" ${required}>`;
         default: return `<input class="input" id="${id}" name="${f.name}" value="${A.esc(v ?? '')}" placeholder="${A.esc(f.placeholder || '请输入')}" ${f.disabled ? 'disabled' : ''} ${required}>`;
       }
@@ -218,12 +227,14 @@
 
   /* ---------- 表格 ---------- */
   A.table = function (el, opts) {
-    const { columns = [], rows = [], rowKey = 'id', selectable = false, selected = [], emptyText = '暂无数据', emptyIcon = 'inbox', loading = false, sortKey = '', sortDir = '' } = opts;
+    const { columns = [], rows = [], rowKey = 'id', selectable = false, selected = [], emptyText = '暂无数据', emptyIcon = 'inbox', loading = false, sortKey = '', sortDir = '', rowSelectable } = opts;
+    const canPick = r => !rowSelectable || rowSelectable(r);
+    const pickable = rows.filter(canPick);
     const selSet = new Set(selected);
-    const allChecked = rows.length > 0 && rows.every(r => selSet.has(r[rowKey]));
-    const someChecked = rows.some(r => selSet.has(r[rowKey]));
+    const allChecked = pickable.length > 0 && pickable.every(r => selSet.has(r[rowKey]));
+    const someChecked = pickable.some(r => selSet.has(r[rowKey]));
     let html = '<div class="table-wrap"><table class="table"><thead><tr>';
-    if (selectable) html += `<th class="col-check"><input type="checkbox" data-check-all ${allChecked ? 'checked' : ''} ${someChecked && !allChecked ? 'data-indeterminate="1"' : ''} aria-label="全选"></th>`;
+    if (selectable) html += `<th class="col-check"><input type="checkbox" data-check-all ${allChecked ? 'checked' : ''} ${someChecked && !allChecked ? 'data-indeterminate="1"' : ''} ${pickable.length ? '' : 'disabled'} aria-label="全选"></th>`;
     columns.forEach(c => {
       const sortable = !!c.sortable; const cls = [sortable ? 'sortable' : '', sortKey === c.key ? sortDir : ''].filter(Boolean).join(' ');
       const style = [c.width ? `width:${c.width}` : '', c.align ? `text-align:${c.align}` : ''].filter(Boolean).join(';');
@@ -234,7 +245,7 @@
     else if (!rows.length) html += `<tr><td colspan="${columns.length + (selectable ? 1 : 0)}">${A.empty(emptyText, { small: true, icon: emptyIcon })}</td></tr>`;
     else rows.forEach((r, i) => {
       html += `<tr data-row-key="${A.esc(r[rowKey])}" class="${selSet.has(r[rowKey]) ? 'selected' : ''}">`;
-      if (selectable) html += `<td class="col-check"><input type="checkbox" data-check="${A.esc(r[rowKey])}" ${selSet.has(r[rowKey]) ? 'checked' : ''}></td>`;
+      if (selectable) html += `<td class="col-check"><input type="checkbox" data-check="${A.esc(r[rowKey])}" ${selSet.has(r[rowKey]) ? 'checked' : ''} ${canPick(r) ? '' : 'disabled'}></td>`;
       columns.forEach(c => { html += `<td ${c.align ? `style="text-align:${c.align}"` : ''}>${c.render ? c.render(r, i) : A.esc(r[c.key] == null ? '' : r[c.key])}</td>`; });
       html += '</tr>';
     });
@@ -245,9 +256,11 @@
       el.__bound = true;
       el.addEventListener('change', e => {
         const cb = e.target.closest('input[type="checkbox"]'); if (!cb) return;
-        const cur = el.__opts || {}; const set = new Set(cur.selected || []);
-        if (cb.hasAttribute('data-check-all')) { (cur.rows || []).forEach(r => cb.checked ? set.add(r[cur.rowKey || 'id']) : set.delete(r[cur.rowKey || 'id'])); }
-        else { const k = cb.dataset.check; const row = (cur.rows || []).find(r => String(r[cur.rowKey || 'id']) === k); const key = row ? row[cur.rowKey || 'id'] : k; cb.checked ? set.add(key) : set.delete(key); }
+        /* 只处理行选择框；表格内的 switch 等其它复选框不参与选择逻辑 */
+        if (!cb.hasAttribute('data-check-all') && !cb.hasAttribute('data-check')) return;
+        const cur = el.__opts || {}; const set = new Set(cur.selected || []); const keyOf = cur.rowKey || 'id';
+        if (cb.hasAttribute('data-check-all')) { (cur.rows || []).filter(r => !cur.rowSelectable || cur.rowSelectable(r)).forEach(r => cb.checked ? set.add(r[keyOf]) : set.delete(r[keyOf])); }
+        else { const k = cb.dataset.check; const row = (cur.rows || []).find(r => String(r[keyOf]) === k); const key = row ? row[keyOf] : k; cb.checked ? set.add(key) : set.delete(key); }
         el.__opts && el.__opts.onSelect && el.__opts.onSelect(Array.from(set));
       });
       el.addEventListener('click', e => { const th = e.target.closest('th.sortable'); if (!th || !el.__opts || !el.__opts.onSort) return; const key = th.dataset.sort; const dir = el.__opts.sortKey === key && el.__opts.sortDir === 'asc' ? 'desc' : 'asc'; el.__opts.onSort(key, dir); });
@@ -281,11 +294,13 @@
   };
 
   /* ---------- SVG 图表 ---------- */
+  let uid = 0;
   const NS = 'http://www.w3.org/2000/svg';
   function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; const m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10; return m * p; }
   function smoothPath(pts) { if (pts.length < 2) return ''; let d = `M${pts[0][0]},${pts[0][1]}`; for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i], p1 = pts[i + 1]; const dx = (p1[0] - p0[0]) / 3; d += ` C${p0[0] + dx},${p0[1]} ${p1[0] - dx},${p1[1]} ${p1[0]},${p1[1]}`; } return d; }
   const chart = A.chart = {};
   chart.line = function (el, { labels = [], series = [], height = 260, area = true, yFmt = v => A.fmt.compact(v), showLegend = true, xMax = 8 } = {}) {
+    const gid = 'lg' + (++uid);
     const W = Math.max(el.clientWidth || 600, 320), H = height;
     const right = series.some(s => s.axis === 'right');
     const pad = { t: 16, r: right ? 56 : 16, b: 32, l: 52 };
@@ -301,7 +316,7 @@
     labels.forEach((l, i) => { if (i % step === 0 || i === n - 1) svg += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${A.esc(l)}</text>`; });
     series.forEach((s, si) => {
       const color = s.color || `var(--chart-${si + 1})`; const m = s.axis === 'right' ? max2 : max; const pts = s.data.map((v, i) => [x(i), y(v, m)]);
-      if (area && si === 0) { defs += `<linearGradient id="lg${si}_${el.id || 'c'}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".25"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient>`; svg += `<path d="${smoothPath(pts)} L${pts[pts.length - 1][0]},${pad.t + ih} L${pts[0][0]},${pad.t + ih} Z" fill="url(#lg${si}_${el.id || 'c'})" stroke="none"/>`; }
+      if (area && si === 0) { defs += `<linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".25"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient>`; svg += `<path d="${smoothPath(pts)} L${pts[pts.length - 1][0]},${pad.t + ih} L${pts[0][0]},${pad.t + ih} Z" fill="url(#${gid})" stroke="none"/>`; }
       svg += `<path d="${smoothPath(pts)}" fill="none" stroke="${color}" stroke-width="${s.axis === 'right' ? 1.5 : 2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="4 4"' : ''}/>`;
       pts.forEach((p, i) => { svg += `<circle class="pt" cx="${p[0]}" cy="${p[1]}" r="3" fill="${color}" stroke="var(--surface)" stroke-width="1.5"><title>${A.esc(labels[i])} · ${A.esc(s.name || '')}：${yFmt(s.data[i])}</title></circle>`; });
     });
@@ -309,7 +324,7 @@
     el.innerHTML = svg + (showLegend && series.length > 1 ? `<div class="chart-legend">${series.map((s, i) => `<span><i style="background:${s.color || `var(--chart-${i + 1})`}"></i>${A.esc(s.name || '')}</span>`).join('')}</div>` : '');
     el.classList.add('chart');
   };
-  chart.bar = function (el, { labels = [], series = [], height = 260, horizontal = false, yFmt = v => A.fmt.compact(v), showLegend = true, color } = {}) {
+  chart.bar = function (el, { labels = [], series = [], height = 260, horizontal = false, yFmt = v => A.fmt.compact(v), showLegend = true, color, xMax = 10 } = {}) {
     const W = Math.max(el.clientWidth || 600, 320), H = height; const pad = horizontal ? { t: 8, r: 56, b: 8, l: 72 } : { t: 16, r: 16, b: 32, l: 52 };
     const all = series.flatMap(s => s.data); const max = niceMax(Math.max(1, ...all));
     let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img">`;
@@ -319,14 +334,15 @@
     } else {
       const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b; const n = labels.length; const gw = iw / Math.max(n, 1); const bw = Math.min(gw * .55, 36); const sw = bw / series.length;
       for (let g = 0; g <= 4; g++) { const yy = pad.t + ih - ih * g / 4; svg += `<line class="grid-line" x1="${pad.l}" x2="${W - pad.r}" y1="${yy}" y2="${yy}"/><text x="${pad.l - 8}" y="${yy + 4}" text-anchor="end">${yFmt(max * g / 4)}</text>`; }
-      labels.forEach((l, i) => { const cx = pad.l + gw * i + gw / 2; series.forEach((s, si) => { const v = s.data[i]; const h = v / max * ih; svg += `<rect x="${cx - bw / 2 + sw * si}" y="${pad.t + ih - h}" width="${Math.max(sw - 2, 2)}" height="${Math.max(h, 0)}" rx="2" fill="${s.color || `var(--chart-${si + 1})`}"><title>${A.esc(l)} · ${A.esc(s.name || '')}：${yFmt(v)}</title></rect>`; }); svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle">${A.esc(l)}</text>`; });
+      const step = Math.max(1, Math.ceil(n / xMax));
+      labels.forEach((l, i) => { if (!l) return; if (i % step !== 0 && i !== n - 1) return; const cx = pad.l + gw * i + gw / 2; series.forEach((s, si) => { const v = s.data[i]; const h = v / max * ih; svg += `<rect x="${cx - bw / 2 + sw * si}" y="${pad.t + ih - h}" width="${Math.max(sw - 2, 2)}" height="${Math.max(h, 0)}" rx="2" fill="${s.color || `var(--chart-${si + 1})`}"><title>${A.esc(l)} · ${A.esc(s.name || '')}：${yFmt(v)}</title></rect>`; }); svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle">${A.esc(l)}</text>`; });
     }
     svg += '</svg>';
     el.innerHTML = svg + (showLegend && series.length > 1 ? `<div class="chart-legend">${series.map((s, i) => `<span><i style="background:${s.color || `var(--chart-${i + 1})`}"></i>${A.esc(s.name || '')}</span>`).join('')}</div>` : '');
     el.classList.add('chart');
   };
   chart.donut = function (el, { data = [], size = 180, thickness = 18, centerLabel = '', centerValue = '', showLegend = true, colors } = {}) {
-    const total = data.reduce((s, d) => s + d.value, 0) || 1; const r = (size - thickness) / 2; const c = 2 * Math.PI * r; const palette = colors || ['#1890ff', '#52c41a', '#faad14', '#ff4d4f', '#2f54eb', '#8c8c8c', '#13c2c2', '#eb2f96'];
+    const total = data.reduce((s, d) => s + d.value, 0) || 1; const r = (size - thickness) / 2; const c = 2 * Math.PI * r; const palette = colors || ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-6)', 'var(--chart-5)', '#13c2c2', '#eb2f96'];
     let offset = 0; let circles = '';
     data.forEach((d, i) => { const len = d.value / total * c; const col = d.color || palette[i % palette.length]; circles += `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="${thickness}" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${size / 2} ${size / 2})"><title>${A.esc(d.name)}：${A.fmt.compact(d.value)}（${(d.value / total * 100).toFixed(1)}%）</title></circle>`; offset += len; });
     const svg = `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" style="margin:0 auto">${circles}<text x="${size / 2}" y="${size / 2 - 4}" text-anchor="middle" style="fill:var(--text-ter);font-size:12px">${A.esc(centerLabel)}</text><text x="${size / 2}" y="${size / 2 + 16}" text-anchor="middle" style="fill:var(--text);font-size:20px;font-weight:600">${A.esc(centerValue)}</text></svg>`;
@@ -390,6 +406,10 @@
           <div class="dropdown-menu"><div class="dropdown-header">${A.esc(user.name)} · ${A.esc(user.role)}</div><div class="dropdown-divider"></div>
             <a class="dropdown-item" href="profile.html">${A.icon('user', 14)}个人中心</a><a class="dropdown-item" href="settings.html">${A.icon('settings', 14)}账号设置</a><div class="dropdown-item" data-act="reset">${A.icon('refresh-cw', 14)}重置演示数据</div><div class="dropdown-divider"></div><div class="dropdown-item danger" data-act="logout">${A.icon('log-out', 14)}退出登录</div></div></div>
       </div>`;
+    const search = $('#header-search', el);
+    search.addEventListener('keydown', e => { if (e.key === 'Enter' && search.value.trim()) { location.href = 'products.html?keyword=' + encodeURIComponent(search.value.trim()); } });
+    if (el.__bound) return; /* 顶栏事件委托只绑定一次；重复渲染 innerHTML 不会重复触发 */
+    el.__bound = true;
     el.addEventListener('click', async e => {
       const t = e.target.closest('[data-act]'); if (t) {
         const act = t.dataset.act;
@@ -402,8 +422,6 @@
       if (e.target.closest('#notice-read-all')) { e.preventDefault(); await A.api.markNoticesRead(); renderHeader(); A.toast.success('已全部标为已读'); return; }
       const n = e.target.closest('.notice-item'); if (n && n.dataset.link) { location.href = n.dataset.link; }
     });
-    const search = $('#header-search', el);
-    search.addEventListener('keydown', e => { if (e.key === 'Enter' && search.value.trim()) { location.href = 'products.html?keyword=' + encodeURIComponent(search.value.trim()); } });
   }
 
   /* 下拉开关（全局委托）：点击触发器切换；点击其它位置关闭 */
@@ -418,8 +436,10 @@
   document.documentElement.dataset.theme = store.get('theme') === 'dark' ? 'dark' : 'light';
   const page = document.body.dataset.page;
   if (page !== 'login' && A.storageOK && !A.session.get()) { location.replace('login.html'); return; }
-  if (page === 'login' && A.storageOK && A.session.get()) { /* 已登录仍允许停留在登录页 */ }
   A.mountShell = function () { renderSidebar(); renderHeader(); A.renderIcons(document.body); };
   A.mountShell();
+  /* 数据写入后自动刷新侧栏角标与顶栏未读红点（A.saveDB 由 api.js 定义，此处仅做包装） */
+  const _saveDB = A.saveDB;
+  A.saveDB = function () { const r = _saveDB.apply(this, arguments); if ($('#app-sidebar')) { renderSidebar(); renderHeader(); } return r; };
   window.addEventListener('themechange', () => window.dispatchEvent(new Event('resize')));
 })();

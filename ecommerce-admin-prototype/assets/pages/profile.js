@@ -1,34 +1,41 @@
-/* profile.js —— 个人中心：左侧个人名片（头像/角色/简介/最近操作），右侧 基本信息 / 修改密码 / 账号安全 */
+/* profile.js —— 个人中心：左侧个人名片（头像/角色/简介/最近操作），右侧 基本信息 / 修改密码 */
 (function () {
   const A = window.A;
   const page = A.$('#page');
-  const state = { tab: 'basic', data: null };
-  const TABS = [{ key: 'basic', label: '基本信息' }, { key: 'pwd', label: '修改密码' }, { key: 'security', label: '账号安全' }];
+  const state = { tab: 'basic', data: null, fresh: true };
+  const TABS = [{ key: 'basic', label: '基本信息' }, { key: 'pwd', label: '修改密码' }];
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, PHONE = /^1\d{10}$/;
   const basicRules = {
     name: [{ required: true, message: '请输入姓名' }],
-    email: [{ required: true, message: '请输入邮箱' }, { pattern: EMAIL, message: '邮箱格式不正确' }],
-    phone: [{ required: true, message: '请输入手机号' }, { pattern: PHONE, message: '手机号格式不正确，应为 1 开头的 11 位数字' }]
+    email: [{ pattern: EMAIL, message: '邮箱格式不正确' }],
+    phone: [{ pattern: PHONE, message: '手机号格式不正确，应为 1 开头的 11 位数字' }]
   };
   const pwdRules = {
     oldPassword: [{ required: true, message: '请输入原密码' }],
     newPassword: [{ required: true, message: '请输入新密码' }, { validator: v => (String(v).length < 6 ? '新密码至少 6 位' : true) }],
     confirmPassword: [{ required: true, message: '请再次输入新密码' }, { validator: (v, all) => (v !== all.newPassword ? '两次输入的密码不一致' : true) }]
   };
-  const fmtTime = ts => { const d = new Date(ts); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
   const focusError = form => { const first = A.$('.has-error input, .has-error select, .has-error textarea', form); if (first) first.focus(); };
+  /* 保存按钮 loading（禁用 + 旋转） */
+  async function withLoading(btn, fn) {
+    const orig = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>保存中';
+    const res = await fn();
+    btn.disabled = false; btn.innerHTML = orig;
+    return res;
+  }
 
   function render(skeleton) {
     if (skeleton) {
-      page.innerHTML = A.pageHeader('个人中心', '管理您的个人资料与登录安全')
+      page.innerHTML = A.pageHeader('个人中心', '管理你的账号资料与登录安全')
         + '<div class="grid-1-3"><div class="skeleton-line skeleton-card" style="height:420px;margin:0"></div><div class="skeleton-line skeleton-card" style="height:360px;margin:0"></div></div>';
       return;
     }
     const p = state.data;
     page.innerHTML = `
-      ${A.pageHeader('个人中心', '管理您的个人资料与登录安全')}
+      ${A.pageHeader('个人中心', '管理你的账号资料与登录安全')}
       <div class="grid-1-3">
-        <div class="card reveal d1">
+        <div class="card ${state.fresh ? 'reveal d1' : ''}">
           <div class="card-body" style="text-align:center">
             ${A.avatar(p.name, 'avatar-lg')}
             <div class="fs-20 strong" style="margin-top:12px">${A.esc(p.name)}</div>
@@ -36,31 +43,42 @@
             <div class="text-sub mt-8">${A.esc(p.dept)} · ${A.esc(p.position)}</div>
             <div class="text-ter fs-12 mt-16">${A.esc(p.bio)}</div>
           </div>
-          <div class="card-body" style="border-top:1px solid var(--border-split)">${A.desc([{ label: '加入时间', value: A.fmt.day(p.joinedAt) }, { label: '所在地', value: p.location }], { cols: 1 })}</div>
+          <div class="card-body" style="border-top:1px solid var(--border-split)">${A.desc([
+            { label: '加入时间', value: A.fmt.day(p.joinedAt) },
+            { label: '所在地', value: p.location },
+            { label: '邮箱', value: p.email },
+            { label: '手机', value: p.phone }
+          ], { cols: 1 })}</div>
           <div class="card-body" style="border-top:1px solid var(--border-split)">
             <div class="desc-title">最近操作</div>
-            ${A.timeline(p.recent.map(r => ({ time: A.fmt.rel(r.time), text: r.action })))}
+            ${p.recent.length ? A.timeline(p.recent.map(r => ({ time: A.fmt.date(r.time), text: r.action }))) : A.empty('暂无操作记录', { small: true, icon: 'history' })}
           </div>
         </div>
-        <div class="card tabs-card reveal d2" id="profile-card">
+        <div class="card tabs-card ${state.fresh ? 'reveal d2' : ''}" id="profile-card">
           <div id="tabs"></div>
           <div class="card-body" id="panel"></div>
         </div>
       </div>`;
-    A.tabs(A.$('#tabs'), TABS, state.tab, switchTab);
+    mountTabs();
     renderPanel();
+    state.fresh = false;
   }
 
-  function switchTab(key) {
-    if (state.tab === key) return;
-    state.tab = key;
-    A.tabs(A.$('#tabs'), TABS, state.tab, switchTab); // 重新渲染页签以更新高亮
-    renderPanel();
+  /* A.tabs 内部以初始 active 判断是否触发 onChange，切换后需重新挂载以更新高亮并保持可再次切回 */
+  function mountTabs() {
+    A.tabs(A.$('#tabs'), TABS, state.tab, k => { state.tab = k; mountTabs(); renderPanel(); });
   }
 
   function renderPanel() {
     A.$('#panel').innerHTML = PANELS[state.tab].html();
     PANELS[state.tab].bind();
+  }
+
+  /* 同步顶栏头像与姓名（api 内已更新 A.db.user.name，此处仅刷新显示） */
+  function syncHeaderName(name) {
+    const el = A.$('.header-avatar');
+    if (!el) return;
+    el.innerHTML = `${A.avatar(name, 'avatar-sm')}<span class="name">${A.esc(name)}</span>${A.icon('chevron-down', 12)}`;
   }
 
   const PANELS = {
@@ -71,12 +89,12 @@
         const fields = [
           { name: 'name', label: '姓名', required: true, placeholder: '请输入真实姓名' },
           { name: 'position', label: '职位', placeholder: '请输入职位' },
-          { name: 'email', label: '邮箱', required: true, placeholder: '用于接收系统通知' },
-          { name: 'phone', label: '手机号', required: true, placeholder: '请输入 11 位手机号' },
+          { name: 'email', label: '邮箱', placeholder: '用于接收系统通知' },
+          { name: 'phone', label: '手机号', placeholder: '请输入 11 位手机号' },
           { name: 'bio', label: '个人简介', type: 'textarea', rows: 4, placeholder: '介绍一下自己', full: true }
         ];
         return `<form class="form" id="profile-form" novalidate><div class="form-grid-2" style="row-gap:24px">${fields.map(f => `<div class="${f.full ? 'form-grid-span' : ''}">${A.fieldHtml(f, p[f.name])}</div>`).join('')}</div>
-          <div class="form-actions"><button type="submit" class="btn btn-primary">${A.icon('save', 14)}保存修改</button></div></form>`;
+          <div class="form-actions"><button type="submit" class="btn btn-primary">${A.icon('save', 14)}保存</button></div></form>`;
       },
       bind() {
         const form = A.$('#profile-form');
@@ -85,13 +103,12 @@
           e.preventDefault();
           const r = A.validate(form, basicRules);
           if (!r.valid) { focusError(form); return; }
-          const done = A.loadingMask(A.$('#profile-card'));
-          const res = await A.api.updateProfile(r.values);
-          done();
+          const res = await withLoading(A.$('[type="submit"]', form), () => A.api.updateProfile(r.values));
           if (res.code !== 0) { A.toast.error(res.message); return; }
           state.data = Object.assign({}, state.data, r.values);
-          A.toast.success('个人资料已更新，正在刷新页面以同步显示');
-          setTimeout(() => location.reload(), 800); // 刷新以同步顶栏/侧栏显示的姓名
+          syncHeaderName(r.values.name);
+          render(false);
+          A.toast.success('个人资料已更新');
         });
       }
     },
@@ -107,8 +124,8 @@
       bind() {
         const form = A.$('#pwd-form');
         A.liveValidate(form, pwdRules);
+        // 新密码变动时同步刷新「确认新密码」的一致性校验结果
         form.addEventListener('input', e => {
-          // 新密码变动时同步刷新「确认新密码」的一致性校验结果
           const confirm = A.$('[name="confirmPassword"]', form);
           if (e.target.name === 'newPassword' && confirm.closest('.form-item').classList.contains('has-error')) A.validate(form, pwdRules);
         });
@@ -116,41 +133,10 @@
           e.preventDefault();
           const r = A.validate(form, pwdRules);
           if (!r.valid) { focusError(form); return; }
-          const done = A.loadingMask(A.$('#profile-card'));
-          const res = await A.api.changePassword({ oldPassword: r.values.oldPassword, newPassword: r.values.newPassword });
-          done();
+          const res = await withLoading(A.$('[type="submit"]', form), () => A.api.changePassword({ oldPassword: r.values.oldPassword, newPassword: r.values.newPassword }));
           if (res.code !== 0) { A.toast.error(res.message); return; }
           A.toast.success('密码修改成功，请牢记新密码');
           form.reset();
-        });
-      }
-    },
-    /* ---------- 账号安全 ---------- */
-    security: {
-      html: () => {
-        const p = state.data, s = A.session.get();
-        return `<div class="desc-title">账号信息</div>${A.desc([
-          { label: '登录账号', value: p.username },
-          { label: '角色', value: p.role },
-          { label: '所属部门', value: `${p.dept} · ${p.position}` },
-          { label: '上次登录', value: s && s.loginAt ? fmtTime(s.loginAt) : '-' }
-        ], { cols: 2 })}
-        <div class="desc-title" style="margin-top:24px">安全操作</div>
-        <div class="list-row"><span class="kpi-icon">${A.icon('lock', 18)}</span><div class="flex-1"><div>登录密码</div><div class="text-ter fs-12">建议定期更换密码，避免与其他平台共用</div></div><button type="button" class="btn" id="btn-goto-pwd">修改密码</button></div>
-        <div class="list-row"><span class="kpi-icon orange">${A.icon('refresh-cw', 18)}</span><div class="flex-1"><div>重置演示数据</div><div class="text-ter fs-12">清除本地修改并恢复初始演示数据，页面会自动刷新</div></div><button type="button" class="btn" id="btn-reset">重置演示数据</button></div>
-        <div class="list-row"><span class="kpi-icon red">${A.icon('log-out', 18)}</span><div class="flex-1"><div>退出登录</div><div class="text-ter fs-12">退出后需重新输入账号密码登录</div></div><button type="button" class="btn btn-danger" id="btn-logout">退出登录</button></div>`;
-      },
-      bind() {
-        A.on('#btn-goto-pwd', 'click', () => switchTab('pwd'));
-        A.on('#btn-reset', 'click', async () => {
-          const yes = await A.confirm({ title: '重置演示数据？', content: '将清除本地修改并恢复初始演示数据，页面会自动刷新。', okText: '重置', okType: 'primary' });
-          if (yes) { A.resetDB(); location.reload(); }
-        });
-        A.on('#btn-logout', 'click', async () => {
-          const yes = await A.confirm({ title: '确认退出登录？', content: '退出后需要重新输入账号密码登录本系统。', okText: '退出登录' });
-          if (!yes) return;
-          await A.api.logout();
-          A.session.clear(); location.href = 'login.html';
         });
       }
     }
@@ -159,7 +145,11 @@
   (async () => {
     render(true);
     const r = await A.api.fetchProfile();
-    if (r.code !== 0) { A.toast.error(r.message); return; }
+    if (r.code !== 0) {
+      A.toast.error(r.message);
+      page.innerHTML = A.pageHeader('个人中心', '管理你的账号资料与登录安全') + `<div class="card">${A.empty('个人资料加载失败', { icon: 'alert-triangle', desc: r.message, action: '<a class="btn btn-primary" href="profile.html">重新加载</a>' })}</div>`;
+      return;
+    }
     state.data = r.data;
     render(false);
   })();

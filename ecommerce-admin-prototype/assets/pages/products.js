@@ -19,7 +19,7 @@
   const isInteger = v => v === '' || Number.isInteger(Number(v));
   function categoryOptions() {
     const opts = [];
-    state.categories.forEach(c => { opts.push({ value: c.id, label: c.name }); (c.children || []).forEach(s => opts.push({ value: s.id, label: '\u3000\u3000' + s.name })); });
+    state.categories.forEach(c => { opts.push({ value: c.id, label: c.name }); (c.children || []).forEach(s => opts.push({ value: s.id, label: '\u3000\u3000\u2014 ' + s.name })); });
     return opts;
   }
   function findCategory(id) {
@@ -73,12 +73,18 @@
         { title: '价格', key: 'price', align: 'right', sortable: true, render: p => `<span class="num">${A.fmt.money(p.price)}</span>` },
         { title: '库存', key: 'stock', align: 'right', sortable: true, render: p => `<span class="num${p.stock <= ALERT_QTY ? ' text-danger' : ''}">${A.fmt.num(p.stock)}</span>${p.stock <= ALERT_QTY ? ' ' + A.tag('red', '预警') : ''}` },
         { title: '销量', key: 'sales', align: 'right', sortable: true, render: p => `<span class="num">${A.fmt.num(p.sales)}</span>` },
-        { title: '状态', render: p => `<div class="cell-flex">${A.productTag(p.status)}<label class="switch" title="切换上下架"><input type="checkbox" data-toggle-status data-id="${p.id}"${p.status === 'on' ? ' checked' : ''}><span class="track"></span></label></div>` },
+        { title: '状态', render: p => `<div class="cell-flex">${A.productTag(p.status)}<label class="switch" title="${p.status === 'out' ? '已售罄，补充库存后可上架' : '切换上下架'}"><input type="checkbox" data-toggle-status data-id="${p.id}"${p.status === 'on' ? ' checked' : ''}${p.status === 'out' ? ' disabled' : ''}><span class="track"></span></label></div>` },
         { title: '创建时间', render: p => `<span class="text-ter num">${A.fmt.day(p.createdAt)}</span>` },
         { title: '操作', render: p => `<div class="cell-actions"><button class="btn btn-link" data-act="edit" data-id="${p.id}">编辑</button><span class="cell-divider">|</span><a class="btn btn-link" href="product-detail.html?id=${p.id}">详情</a><span class="cell-divider">|</span><button class="btn btn-link" data-act="del" data-id="${p.id}"><span class="text-danger">删除</span></button></div>` }
       ],
       rows: state.list, rowKey: 'id', selectable: true, selected: state.selected,
-      onSelect: keys => { state.selected = keys; renderTable(); renderHeader(); },
+      onSelect: keys => {
+        /* A.table 会把表格内任意 checkbox 的 change 当作行选择事件（含行内上下架 switch，并混入无效 key）：
+           只接受当前页存在的商品 id；若选择集未变化则不重渲染，避免打断行内 switch 的 change 冒泡 */
+        const next = keys.filter(k => state.list.some(p => p.id === k));
+        if (next.length === state.selected.length && next.every(k => state.selected.includes(k))) return;
+        state.selected = next; renderTable(); renderHeader();
+      },
       onSort: key => { state.sort = state.sort === key ? '' : key; state.page = 1; state.selected = []; load(); },
       sortKey: state.sort, sortDir: SORT_DIR[state.sort] || '',
       emptyText: '暂无匹配商品，试试调整筛选条件', emptyIcon: 'package'
@@ -133,7 +139,7 @@
         { name: 'stock', label: '库存（件）', type: 'number', required: true, min: 0, placeholder: '0', validator: v => isInteger(v) || '库存必须为非负整数' },
         { name: 'spec', label: '默认规格', placeholder: '默认规格', tip: isNew ? '新增时据此生成首个 SKU，如「白色 / 标准版」' : '修改后同步更新首个 SKU 的规格名称与价格' },
         { name: 'weight', label: '重量（克）', type: 'number', min: 0, placeholder: '如 500' },
-        { name: 'status', label: '上架状态', type: 'radio', options: statusOptions, validator: (v, all) => v === 'on' && !(Number(all.stock) > 0) ? '库存为 0 的商品不能设为上架' : true },
+        { name: 'status', label: '上架状态', type: 'radio', options: statusOptions, validator: (v, all) => v === 'on' && all.stock !== '' && !(Number(all.stock) > 0) ? '库存为 0 的商品不能设为上架' : true },
         { name: 'description', label: '商品描述', type: 'textarea', full: true, rows: 3, placeholder: '请填写商品卖点、材质、规格参数等信息' }
       ],
       values,

@@ -68,9 +68,10 @@
     const res = await A.api.fetchShipments({ page: state.page, pageSize: state.pageSize, keyword: state.keyword, status: state.status });
     if (res.code !== 0) { A.toast.error(res.message); return; }
     state.list = res.data.list; state.total = res.data.total; state.counts = res.data.counts || {};
+    renderTabs();
+    if (!tbl.isConnected) return; // 请求期间已切换到其它页签
     A.table(tbl, shipmentOpts());
     A.pagination(A.$('#sh-pager'), { total: state.total, page: state.page, pageSize: state.pageSize, onChange: (p, ps) => { state.page = p; state.pageSize = ps; loadShipments(); } });
-    renderTabs();
   }
   function copyText(text) {
     const ok = () => A.toast.success(`运单号 ${text} 已复制到剪贴板`);
@@ -114,8 +115,8 @@
       columns: [
         { title: '模板名称', render: t => `<div class="strong">${A.esc(t.name)}</div><div class="row-sub">${ruleText(t)}</div>` },
         { title: '计费方式', render: t => A.tag(t.type === 'weight' ? 'blue' : 'purple', ft[t.type] || t.type) },
-        { title: '首件/首重', align: 'right', render: t => `<span class="num">${A.fmt.money(t.firstFee)}</span>` },
-        { title: '续件/续重', align: 'right', render: t => `<span class="num">${A.fmt.money(t.continueFee)}</span>` },
+        { title: '首件/首重', align: 'right', render: t => `<div class="num">${A.fmt.money(t.firstFee)}</div><div class="row-sub">${t.type === 'weight' ? `首重 ${A.fmt.num(t.firstWeight)} kg` : '首件运费'}</div>` },
+        { title: '续件/续重', align: 'right', render: t => `<div class="num">${A.fmt.money(t.continueFee)}</div><div class="row-sub">${t.type === 'weight' ? `每续 ${A.fmt.num(t.continueWeight)} kg` : '每续 1 件'}</div>` },
         { title: '启用', render: t => `<label class="switch" title="启用 / 停用模板"><input type="checkbox" data-tpl-toggle data-id="${t.id}"${t.enabled ? ' checked' : ''}><span class="track"></span></label>` },
         { title: '操作', render: t => `<div class="cell-actions"><button class="btn btn-link" data-act="tpl-edit" data-id="${t.id}">编辑</button><span class="cell-divider">|</span><button class="btn btn-link" data-act="tpl-del" data-id="${t.id}"><span class="text-danger">删除</span></button></div>` }
       ],
@@ -129,7 +130,7 @@
       fields: [
         { name: 'name', label: '模板名称', required: true, placeholder: '如：全国通用模板' },
         { name: 'type', label: '计费方式', type: 'radio', required: true, options: Object.keys(ft).map(k => ({ value: k, label: ft[k] })) },
-        { name: 'firstWeight', label: '首重（kg）', type: 'number', min: 0, step: 0.1, validator: isPositive, tip: '按件计费时无需填写' },
+        { name: 'firstWeight', label: '首重（kg）', type: 'number', required: true, min: 0, step: 0.1, validator: isPositive, tip: '按件计费时请填写 0' },
         { name: 'firstFee', label: '首费（元）', type: 'number', required: true, min: 0, step: 0.01, tip: '首重或首件的运费，0 表示包邮' },
         { name: 'continueWeight', label: '续重单位（kg）', type: 'number', min: 0, step: 0.1, validator: isPositive, tip: '每增加该重量加收一次续费' },
         { name: 'continueFee', label: '续费（元）', type: 'number', required: true, min: 0, step: 0.01 },
@@ -167,6 +168,7 @@
     const res = await A.api.fetchLogistics();
     if (res.code !== 0) { A.toast.error(res.message); return; }
     state.companies = res.data.companies; state.templates = res.data.templates;
+    if (!tbl.isConnected) return; // 请求期间已切换到其它页签
     A.table(tbl, build());
   }
 

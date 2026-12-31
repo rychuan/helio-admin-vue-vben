@@ -18,7 +18,7 @@
   };
   /* 支付配置：商户号 / AppID 仅在对应支付方式启用时必填，规则随开关动态更新 */
   const payRules = { mchId: [], appId: [] };
-  const notifyRules = { stockAlertQty: [{ required: true, message: '请输入库存预警阈值' }, { min: 1, message: '预警阈值需大于等于 1' }] };
+  const notifyRules = { stockAlertQty: [{ required: true, message: '请输入库存预警阈值' }, { min: 0, message: '预警阈值不能小于 0' }] };
 
   function render(skeleton) {
     if (skeleton) {
@@ -59,18 +59,19 @@
   const switchItem = (name, label, desc, checked) => `<div class="form-item" style="display:flex;align-items:center;justify-content:space-between;gap:24px"><div><div>${label}</div><div class="form-explain">${desc}</div></div><label class="switch"><input type="checkbox" name="${name}" id="f_${name}" ${checked ? 'checked' : ''}><span class="track"></span></label></div>`;
   const focusError = form => { const first = A.$('.has-error input, .has-error select, .has-error textarea', form); if (first) first.focus(); };
   const clearErrors = form => A.$$('[name]', form).forEach(i => A.markError(i, ''));
-  /* 保存：校验通过后遮罩面板 → 调用接口 → 同步本地状态并提示 */
-  async function submit(form, rules, section, okMsg, buildPayload, onDone) {
+  /* 保存：校验通过后按钮进入 loading（禁用 + 旋转）→ 调用接口 → 同步本地状态并提示 */
+  async function submit(form, rules, section, buildPayload) {
     const r = A.validate(form, rules);
     if (!r.valid) { focusError(form); return; }
     const payload = buildPayload(r.values);
-    const done = A.loadingMask(A.$('#panel-card'));
+    const btn = A.$('[type="submit"]', form);
+    const orig = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>保存中';
     const res = await A.api.saveSettings(section, payload);
-    done();
+    btn.disabled = false; btn.innerHTML = orig;
     if (res.code !== 0) { A.toast.error(res.message); return; }
     state.data[section] = Object.assign({}, state.data[section], payload);
-    if (onDone) onDone(r.values);
-    A.toast.success(okMsg);
+    A.toast.success('保存成功');
   }
 
   /* ---------- 基础设置 ---------- */
@@ -95,7 +96,7 @@
       bind() {
         const form = A.$('#basic-form');
         A.liveValidate(form, basicRules);
-        form.addEventListener('submit', e => { e.preventDefault(); submit(form, basicRules, 'basic', '基础设置已保存', v => v); });
+        form.addEventListener('submit', e => { e.preventDefault(); submit(form, basicRules, 'basic', v => v); });
         A.on('#basic-reset', 'click', () => { A.fillForm(form, state.data.basic); clearErrors(form); A.toast.info('已恢复为上次保存的内容'); });
       }
     },
@@ -103,13 +104,14 @@
       html: () => {
         const p = state.data.pay;
         return `<form class="form" id="pay-form" novalidate>
+          <div class="alert-bar">${A.icon('shield-check', 16)}<span>密钥信息已脱敏，原型环境不会真实调用支付接口。</span></div>
           <div class="form-section-title">微信支付</div>
           ${switchItem('wechatEnabled', '启用微信支付', '买家下单时可选择微信支付，需填写已开通的商户号', p.wechat.enabled)}
           ${A.fieldHtml({ name: 'mchId', label: '商户号 MchID', placeholder: '请输入微信支付商户号', tip: '可在微信支付商户平台「账户中心」查看' }, p.wechat.mchId)}
-          <div class="form-section-title">支付宝</div>
+          <div class="form-section-title" style="margin-top:24px">支付宝</div>
           ${switchItem('alipayEnabled', '启用支付宝', '买家下单时可选择支付宝，需填写已签约的应用 AppID', p.alipay.enabled)}
           ${A.fieldHtml({ name: 'appId', label: '应用 AppID', placeholder: '请输入支付宝应用 AppID', tip: '可在支付宝开放平台「应用详情」查看' }, p.alipay.appId)}
-          <div class="form-section-title">余额支付</div>
+          <div class="form-section-title" style="margin-top:24px">余额支付</div>
           ${switchItem('balanceEnabled', '启用余额支付', '允许买家使用账户余额抵扣订单金额', p.balance.enabled)}
           <div class="form-actions"><button type="submit" class="btn btn-primary">${A.icon('save', 14)}保存</button></div>
         </form>`;
@@ -128,9 +130,9 @@
         form.addEventListener('change', e => { if (e.target.type === 'checkbox') { sync(); A.validate(form, payRules); } });
         form.addEventListener('submit', e => {
           e.preventDefault();
-          submit(form, payRules, 'pay', '支付配置已保存', v => ({
+          submit(form, payRules, 'pay', v => ({
             wechat: { enabled: !!v.wechatEnabled, mchId: v.mchId, apiKey: state.data.pay.wechat.apiKey },
-            alipay: { enabled: !!v.alipayEnabled, appId: v.appId, appId2: state.data.pay.alipay.appId2 },
+            alipay: { enabled: !!v.alipayEnabled, appId: v.appId },
             balance: { enabled: !!v.balanceEnabled }
           }));
         });
@@ -158,10 +160,10 @@
           <div class="form-section-title">订单与售后</div>
           ${switchItem('newOrderSms', '新订单短信通知', '买家支付成功后，向店铺联系人发送短信提醒', n.newOrderSms)}
           ${switchItem('newOrderVoice', '新订单语音播报', '运营后台收到新订单时语音播报，适用于客服值班场景', n.newOrderVoice)}
-          ${switchItem('refundSms', '退款结果短信通知', '退款处理完成后向买家发送短信通知', n.refundSms)}
-          <div class="form-section-title">库存与物流</div>
+          ${switchItem('refundSms', '售后处理提醒', '退款/退货申请提交及处理完成时提醒客服跟进', n.refundSms)}
+          <div class="form-section-title" style="margin-top:24px">库存与物流</div>
           ${switchItem('stockAlertMail', '库存预警邮件', '商品可用库存低于预警阈值时，向店铺邮箱发送预警邮件', n.stockAlertMail)}
-          <div class="form-item"><label class="form-label" for="f_stockAlertQty"><span class="required">库存预警阈值</span></label><div class="flex items-center gap-8" style="max-width:320px"><input class="input" type="number" id="f_stockAlertQty" name="stockAlertQty" min="1" value="${A.esc(n.stockAlertQty)}"><span class="text-ter">件</span></div><div class="form-explain">当 SKU 可用库存低于该值时触发库存预警</div></div>
+          <div class="form-item"><label class="form-label" for="f_stockAlertQty"><span class="required">库存预警阈值</span></label><div class="flex items-center gap-8" style="max-width:320px"><input class="input" type="number" id="f_stockAlertQty" name="stockAlertQty" min="0" value="${A.esc(n.stockAlertQty)}"><span class="text-ter">件</span></div><div class="form-explain">当 SKU 可用库存低于该值时触发库存预警，填 0 表示关闭预警</div></div>
           ${switchItem('logisticsNotify', '物流状态通知', '包裹揽收、签收或派送异常时向买家推送物流状态', n.logisticsNotify)}
           <div class="form-actions"><button type="submit" class="btn btn-primary">${A.icon('save', 14)}保存</button></div>
         </form>`;
@@ -169,7 +171,7 @@
       bind() {
         const form = A.$('#notify-form');
         A.liveValidate(form, notifyRules);
-        form.addEventListener('submit', e => { e.preventDefault(); submit(form, notifyRules, 'notify', '通知设置已保存', v => v); });
+        form.addEventListener('submit', e => { e.preventDefault(); submit(form, notifyRules, 'notify', v => v); });
       }
     }
   };
@@ -177,7 +179,11 @@
   (async () => {
     render(true);
     const r = await A.api.fetchSettings();
-    if (r.code !== 0) { A.toast.error(r.message); return; }
+    if (r.code !== 0) {
+      A.toast.error(r.message);
+      page.innerHTML = A.pageHeader('系统设置', '店铺基础信息、支付、运费与通知配置') + `<div class="card">${A.empty('设置加载失败', { icon: 'alert-triangle', desc: r.message, action: '<a class="btn btn-primary" href="settings.html">重新加载</a>' })}</div>`;
+      return;
+    }
     state.data = r.data;
     render(false);
   })();

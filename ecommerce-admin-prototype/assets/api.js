@@ -90,7 +90,7 @@
       if (data.parentId) {
         const parent = A.db.categories.find(c => c.id === data.parentId); if (!parent) return fail('父分类不存在');
         if (data.id) { const c = parent.children.find(x => x.id === data.id); Object.assign(c, { name: data.name, icon: data.icon, sort: data.sort, status: data.status }); }
-        else parent.children.push({ id: `${parent.id}-${parent.children.length + 1}`, name: data.name, icon: data.icon || 'tag', sort: data.sort || parent.children.length + 1, status: data.status ?? 1, productCount: 0 });
+        else { const n = Math.max(0, ...parent.children.map(c => Number(String(c.id).split('-').pop()) || 0)) + 1; parent.children.push({ id: `${parent.id}-${n}`, name: data.name, icon: data.icon || 'tag', sort: data.sort || parent.children.length + 1, status: data.status ?? 1, productCount: 0 }); }
       } else if (data.id) {
         const c = A.db.categories.find(x => x.id === data.id); if (c) Object.assign(c, { name: data.name, icon: data.icon, sort: data.sort, status: data.status });
       } else {
@@ -124,6 +124,7 @@
     async shipOrder(id, { company, no }) {
       await delay(600);
       const o = A.db.orders.find(x => x.id === id); if (!o) return fail('订单不存在');
+      if (o.status !== 'pending_ship') return fail('仅「待发货」状态的订单可以发货');
       o.status = 'shipped';
       o.logistics = { company, code: (A.db.logisticsCompanies.find(c => c.name === company) || {}).code || '', no, traces: [{ time: now(), text: `${company} 已揽收快件，揽件员：王师傅` }] };
       if (!A.db.shipments.some(s => s.orderId === id)) A.db.shipments.unshift({ id: nextId(A.db.shipments, 'SH'), orderId: id, company, no, status: 'pickup', updatedAt: now(), traces: o.logistics.traces, receiver: o.address.name, phone: o.address.phone });
@@ -132,7 +133,7 @@
     /** POST /api/orders/batch-ship body:{ids:string[], company} → {shipped:number} */
     async batchShip(ids, { company }) { await delay(800); let n = 0; for (const id of ids) { const r = await api.shipOrder(id, { company, no: `${(A.db.logisticsCompanies.find(c => c.name === company) || {}).code || 'SF'}${Math.floor(Math.random() * 1e12)}` }); if (r.code === 0) n++; } return ok({ shipped: n }); },
     /** POST /api/orders/:id/close → Order */
-    async closeOrder(id) { await delay(400); const o = A.db.orders.find(x => x.id === id); if (o) { o.status = 'closed'; A.saveDB(); } return ok(clone(o)); },
+    async closeOrder(id) { await delay(400); const o = A.db.orders.find(x => x.id === id); if (!o) return fail('订单不存在'); if (o.status !== 'pending_pay') return fail('仅「待付款」状态的订单可以关闭'); o.status = 'closed'; A.saveDB(); return ok(clone(o)); },
     /** PUT /api/orders/:id/remark body:{remark} → {} */
     async updateOrderRemark(id, remark) { await delay(300); const o = A.db.orders.find(x => x.id === id); if (o) { o.remark = remark; A.saveDB(); } return ok({}); },
 
@@ -169,8 +170,9 @@
     async adjustStock({ productId, warehouseId, type, qty, remark }) {
       await delay(500);
       qty = Number(qty);
-      let s = A.db.stocks.find(x => x.productId === Number(productId) && x.warehouseId === warehouseId);
       const p = A.db.products.find(x => x.id === Number(productId));
+      if (!p) return fail('商品不存在');
+      let s = A.db.stocks.find(x => x.productId === Number(productId) && x.warehouseId === warehouseId);
       if (!s) { s = { skuId: p.skus[0].id, productId: p.id, productName: p.name, spec: p.skus[0].spec, warehouseId, qty: 0, locked: 0, alertQty: 50, image: p.cover }; A.db.stocks.push(s); }
       if (type === 'out' && s.qty < qty) return fail(`库存不足，当前可用 ${s.qty} 件`);
       s.qty += type === 'in' ? qty : -qty;

@@ -49,7 +49,7 @@
     page.innerHTML = `
       <div class="reveal d1">${A.pageHeader('分类管理', `共 ${n1} 个一级分类、${rows.length - n1} 个二级分类${act ? `，当前浏览「${A.esc(act.name)}」` : ''}`, '')}</div>
       <div class="grid-1-3">
-        <div class="card reveal d2"><div class="card-head"><div class="card-title">${A.icon('tag')}分类树</div><div class="card-extra"><button class="btn btn-sm btn-primary" data-act="add-root">${A.icon('plus', 12)}新增一级分类</button></div></div>
+        <div class="card reveal d2"><div class="card-head"><div class="card-title">${A.icon('tag')}商品分类</div><div class="card-extra"><button class="btn btn-sm btn-primary" data-act="add-root">${A.icon('plus', 12)}新增一级分类</button></div></div>
           <div class="card-body tight"><div class="tree" id="ct-tree">${treeHtml()}</div></div></div>
         <div class="table-card reveal d3">
           <div class="toolbar">
