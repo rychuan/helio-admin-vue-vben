@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helio Admin Vben · 项目功能全景介绍 · 新成员上手导览</title>
+<style>
+/* Changa One (SIL OFL) — embedded so the deck stays a single offline file */
+@font-face{font-family:'Changa One';font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}
+
+:root{
+  --color-signal-yellow:#ffe600;
+  --color-globe-azure:#007fff;
+  --color-roof-coral:#ef3b2c;
+  --color-charcoal-ink:#333333;
+  --color-cloud-white:#ffffff;
+  --font-changa-one:'Changa One','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC','Source Han Sans SC',sans-serif;
+  --font-arial:Arial,'Helvetica Neue',Helvetica,'PingFang SC','Microsoft YaHei','Noto Sans SC','Source Han Sans SC',sans-serif;
+  --radius-full:1440px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#333333;overflow:hidden}
+body{font-family:var(--font-arial);color:#333333}
+
+/* ---------- Canvas (single-layer: position + scale on the same element) ---------- */
+.deck{position:fixed;top:50%;left:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(1);transform-origin:50% 50%;background:#ffe600;color:#333333;box-shadow:0 24px 70px rgba(0,0,0,.45),0 4px 16px rgba(0,0,0,.25);overflow:hidden;font-family:var(--font-arial);font-size:14px;line-height:1.5}
+
+/* ---------- Chrome (inside canvas, absolute) ---------- */
+.chrome-top,.chrome-bottom{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 72px;font:400 12px/16px var(--font-arial);letter-spacing:.1em;text-transform:uppercase;color:#333333;z-index:50;pointer-events:none;transition:opacity .4s,visibility .4s}
+.chrome-top{top:26px}
+.chrome-bottom{bottom:28px}
+.dots{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;align-items:center;gap:8px;z-index:60}
+.dot{width:10px;height:10px;border-radius:1440px;border:2px solid #333333;background:#ffffff;padding:0;margin:0;cursor:pointer;appearance:none}
+.dot.on{background:#333333}
+.deck:has(.s-close.active) .chrome-top,.deck:has(.s-close.active) .chrome-bottom{opacity:0;visibility:hidden}
+.deck:has(.s-cover.active) .cb-right{color:#ffffff}
+
+/* ---------- Type helpers (explicit colors) ---------- */
+.kicker{display:block;font:400 12px/20px var(--font-arial);letter-spacing:.14em;text-transform:uppercase;color:#333333}
+.h-display{font-family:var(--font-changa-one);font-weight:400;font-size:75px;line-height:.8;letter-spacing:normal;color:#333333;font-synthesis:none;margin:0}
+.h-1{font-family:var(--font-changa-one);font-weight:700;font-size:40px;line-height:1.1;color:#333333;font-synthesis:none;margin:10px 0 0}
+.h-2{font-family:var(--font-changa-one);font-weight:700;font-size:26px;line-height:1.2;color:#333333;font-synthesis:none;margin:0}
+.lead{font:400 15px/1.6 var(--font-arial);color:#333333;margin:16px 0 0;max-width:52ch}
+.body{font:400 13px/1.6 var(--font-arial);color:#333333}
+.on-azure{color:#ffffff}
+code{font-family:var(--font-arial);font-size:12px;background:#ffe600;border:1px solid #333333;padding:0 4px;color:#333333}
+
+/* ---------- Slide base ---------- */
+.slide{position:absolute;inset:0;padding:56px 72px;display:grid;grid-template-columns:1fr;align-content:center;gap:0;opacity:0;visibility:hidden;transition:opacity .5s cubic-bezier(.2,.7,.2,1),visibility .5s;overflow:hidden;color:#333333}
+.slide.active{opacity:1;visibility:visible}
+
+/* ---------- Entrance animation ---------- */
+.slide .stagger>*{opacity:0}
+.slide.active .stagger>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.slide.active .stagger>*:nth-child(2){animation-delay:.07s}
+.slide.active .stagger>*:nth-child(3){animation-delay:.14s}
+.slide.active .stagger>*:nth-child(4){animation-delay:.21s}
+.slide.active .stagger>*:nth-child(5){animation-delay:.28s}
+.slide.active .stagger>*:nth-child(6){animation-delay:.35s}
+.slide.active .stagger>*:nth-child(7){animation-delay:.42s}
+.slide.active .stagger>*:nth-child(8){animation-delay:.49s}
+.slide.active .stagger>*:nth-child(9){animation-delay:.56s}
+.slide.active .stagger>*:nth-child(10){animation-delay:.63s}
+.slide.active .stagger>*:nth-child(11){animation-delay:.70s}
+.slide.active .stagger>*:nth-child(12){animation-delay:.77s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ---------- Karl illustration parts ---------- */
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.globe{position:absolute;border-radius:1440px;background:#007fff}
+.cloud{position:absolute}
+.house{position:absolute}
+.deco-cloud{left:452px;top:64px;width:140px;height:56px}
+.sticker{position:absolute;width:108px;height:108px;border-radius:1440px;background:#ffffff;border:3px solid #333333;color:#007fff;font:400 26px/102px var(--font-changa-one);text-align:center;z-index:3}
+.card{background:#ffffff;border:2px solid #333333;border-radius:0;box-shadow:none}
+.tag-hl{display:inline-block;background:#007fff;color:#ffffff;font-size:11px;font-weight:700;padding:1px 8px;margin-left:6px;vertical-align:middle}
+
+/* ---------- S01 · T01-B Cover Split ---------- */
+.s-cover{grid-template-columns:1fr 1fr;grid-template-rows:100%;align-content:stretch;padding:0;gap:0}
+.cover-split-text{position:relative;z-index:2;padding:40px 40px 40px 72px;display:flex;flex-direction:column;justify-content:center;gap:0}
+.cover-kicker{display:flex;align-items:center;gap:14px}
+.logo{display:block;width:52px;height:52px;object-fit:contain;border:2px solid #333333;background:#ffffff}
+.cover-title{margin-top:22px}
+.cover-lead{font-size:18px;line-height:1.5;margin-top:24px;max-width:26ch}
+.cover-split-tags{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+.cover-split-tags span{font:400 11px/1 var(--font-arial);letter-spacing:.06em;text-transform:uppercase;color:#333333;background:#ffffff;border:2px solid #333333;padding:8px 12px}
+.cover-split-img{position:relative;overflow:hidden;min-height:0}
+.globe-cover{left:-60px;top:330px;width:760px;height:760px}
+.cloud.c1{left:40px;top:66px;width:150px;height:60px}
+.cloud.c2{left:410px;top:56px;width:200px;height:80px}
+.house.hc1{left:100px;top:588px;width:104px;height:122px}
+.house.hc2{left:198px;top:598px;width:94px;height:112px}
+.house.hl1{left:346px;top:596px;width:96px;height:112px}
+.house.hl2{left:436px;top:586px;width:100px;height:117px}
+.shot{margin:0;background:#ffffff;border:3px solid #333333;padding:12px}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:1788/872;object-fit:contain;background:#ffffff}
+.cover-shot{position:absolute;left:50px;top:150px;width:540px;transform:rotate(-3deg);z-index:2}
+.cover-sticker{left:1150px;top:418px;transform:rotate(-12deg)}
+.s-cover.active .cover-shot{animation:pop .7s .35s cubic-bezier(.2,.7,.2,1) both}
+.s-cover.active .cover-sticker{animation:pop .6s .75s cubic-bezier(.2,.7,.2,1) both}
+.s-cover .cover-shot,.s-cover .cover-sticker{opacity:0}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+
+/* ---------- S02 · T03 Brand ---------- */
+.s-brand{grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.brand-left .lead{margin-top:20px}
+.brand-stats{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-top:20px;border-top:2px solid #333333}
+.brand-stats .k{font:400 46px/1 var(--font-changa-one);color:#333333}
+.brand-stats .lbl{font-size:12px;margin-top:8px;line-height:1.4;color:#333333}
+.brand-note{margin-top:18px;font-size:12px;line-height:1.55;color:#333333}
+.brand-cards{display:flex;flex-direction:column;gap:14px;max-height:582px;overflow:hidden;align-content:center}
+.brand-card{display:grid;grid-template-columns:46px 1fr auto;gap:20px;align-items:start;padding:18px 22px;background:#ffffff;border:2px solid #333333}
+.brand-card .badge{width:46px;height:46px;border-radius:1440px;background:#007fff;color:#ffffff;font:400 18px/46px var(--font-changa-one);text-align:center}
+.brand-card .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#333333}
+.brand-card .title{font-size:17px;font-weight:700;margin-top:4px;line-height:1.3;color:#333333}
+.brand-card .desc{font-size:13px;margin-top:6px;line-height:1.5;color:#333333}
+.brand-card .pill{font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:2px solid #333333;background:#ffe600;color:#333333;padding:5px 10px}
+
+/* ---------- S03 · T04 Grid Lines ---------- */
+.s-lines{display:flex !important;flex-direction:column;justify-content:center;gap:28px}
+.lines-head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px}
+.lines-head .lead{font-size:14px;max-width:40ch;margin-top:0;align-self:end}
+.lines-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:#333333;border:2px solid #333333;overflow:hidden;flex-shrink:0}
+.line-cell{position:relative;background:#ffe600;padding:22px 20px 18px;display:flex;flex-direction:column;gap:6px}
+.line-cell .num{position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:1440px;background:#007fff;color:#ffffff;font:400 15px/34px var(--font-changa-one);text-align:center}
+.line-cell .icon{width:40px;height:40px;margin-bottom:6px}
+.line-cell .name{font-size:20px;font-weight:700;line-height:1.2;color:#333333}
+.line-cell .en{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#333333}
+.line-cell .desc{font-size:12.5px;line-height:1.55;margin-top:10px;color:#333333}
+.line-cell .accent{font-size:11px;letter-spacing:.06em;margin-top:auto;padding-top:12px;border-top:2px solid #333333;color:#333333}
+
+/* ---------- S04 · T18 Dense Table ---------- */
+.s-dense-table{grid-template-rows:auto auto;align-content:center;gap:22px}
+.dense-head{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:32px}
+.flow-wrap{justify-self:end;text-align:right}
+.flow{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.flow-step{background:#ffffff;border:2px solid #333333;padding:8px 14px;display:flex;flex-direction:column;text-align:left;min-width:148px}
+.flow-step .fs-k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#333333}
+.flow-step .fs-t{font-size:15px;font-weight:700;line-height:1.3;color:#333333}
+.flow-step .fs-d{font-size:11px;color:#333333}
+.flow-arrow{font:400 24px/1 var(--font-changa-one);color:#333333}
+.flow-note{margin:8px 0 0;font-size:12px;color:#333333}
+.dense-table{display:flex;flex-direction:column;border:2px solid #333333;background:#ffffff}
+.dt-row{display:grid;grid-template-columns:140px 190px 1fr 210px;padding:9px 14px;align-items:center;font-size:13px;line-height:1.45;border-bottom:1px solid #333333;color:#333333}
+.dt-row:last-child{border-bottom:0}
+.dt-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#ffe600}
+.dt-row:nth-child(odd):not(.dt-header){background:#f2f2f2}
+.dt-label{font-weight:700}
+.dt-dir{font-size:12px}
+
+/* ---------- S05 · T12 Trio Images ---------- */
+.s-trio{padding:80px 72px 84px;gap:16px;grid-template-rows:auto 1fr}
+.gallery-head{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:32px}
+.gallery-head .lead{font-size:14px;margin-top:0;align-self:end;max-width:44ch;justify-self:end;text-align:right}
+.trio-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;min-height:0;overflow:hidden}
+.trio-main{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+.trio-side{display:grid;grid-template-rows:1fr 1fr;gap:16px;min-height:0;overflow:hidden}
+.trio-card{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+.trio-img{flex:1;min-height:0;overflow:hidden;background:#ffffff;border:3px solid #333333}
+.trio-img img{display:block;width:100%;height:100%;object-fit:contain}
+.trio-cap{display:flex;align-items:center;gap:12px}
+.trio-cap .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:#007fff;color:#ffffff;padding:4px 8px;white-space:nowrap}
+.trio-cap .title{font-size:13px;line-height:1.4;color:#333333}
+
+/* ---------- S06 · T05 Team Cards ---------- */
+.s-team{grid-template-columns:40% 1fr;gap:64px;align-items:center}
+.team-cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-height:582px;overflow:hidden;align-content:center}
+.team-card{background:#ffffff;border:2px solid #333333;padding:22px;min-height:170px;display:flex;flex-direction:column;gap:10px}
+.team-card .idx{width:36px;height:36px;border-radius:1440px;background:#007fff;color:#ffffff;font:400 15px/36px var(--font-changa-one);text-align:center}
+.team-card .title{font-size:19px;font-weight:700;line-height:1.25;color:#333333}
+.team-card .en-sub{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#333333}
+.team-card .desc{font-size:13px;line-height:1.55;margin-top:auto;color:#333333}
+.team-extra{margin-top:24px;display:flex;flex-direction:column;gap:8px}
+.team-extra div{background:#ffffff;border:2px solid #333333;padding:9px 12px;font-size:12.5px;line-height:1.5;color:#333333}
+
+/* ---------- S07 · T06 Refine List ---------- */
+.s-refine{grid-template-columns:34% 1fr;gap:56px;align-items:center}
+.refine-list{display:flex;flex-direction:column;max-height:582px;overflow:hidden;align-content:center}
+.refine-item{display:grid;grid-template-columns:72px 1fr;gap:20px;padding:12px 0;border-bottom:2px solid #333333;align-items:start}
+.refine-item:last-child{border-bottom:0}
+.refine-item .idx{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#333333;padding-top:4px;line-height:1.4}
+.refine-item .idx b{display:block;font:400 26px/1.1 var(--font-changa-one);letter-spacing:0;text-transform:none;margin-bottom:4px}
+.refine-item .h{font-size:18px;font-weight:700;line-height:1.3;color:#333333}
+.refine-item .d{font-size:12.5px;line-height:1.5;margin-top:4px;max-width:68ch;color:#333333}
+.refine-note{margin-top:22px;padding:12px 14px;background:#ffffff;border:2px solid #333333;font-size:12px;line-height:1.55;color:#333333}
+
+/* ---------- S08 · T20 Dense List ---------- */
+.s-dense-list{grid-template-rows:auto auto;align-content:center;gap:22px}
+.dense-list-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.dl-item{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:12px 0;border-bottom:2px solid #333333;align-items:start}
+.dl-item:nth-last-child(-n+2){border-bottom:0}
+.dl-idx{width:32px;height:32px;border-radius:1440px;background:#007fff;color:#ffffff;font:400 14px/32px var(--font-changa-one);text-align:center;margin-top:2px}
+.dl-title{font-size:14px;font-weight:700;line-height:1.4;color:#333333}
+.dl-desc{font-size:12px;line-height:1.5;margin-top:3px;color:#333333}
+.dl-all{margin-top:6px;padding-top:12px;border-top:2px solid #333333;font-size:11px;line-height:1.6;color:#333333}
+.dl-all b{letter-spacing:.1em;text-transform:uppercase}
+
+/* ---------- S09 · T25 Free Triple ---------- */
+.s-free-triple{grid-template-rows:auto auto;gap:24px;height:100%;align-content:center}
+.free-head{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:32px}
+.free-head .lead{font-size:14px;margin-top:0;align-self:end;justify-self:end;text-align:right;max-width:48ch}
+.free-body{overflow:hidden}
+.free-body.free-cols-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;align-items:stretch}
+.free-col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.free-col>.card{flex:1}
+.card{display:flex;flex-direction:column;gap:8px;padding:20px 20px 22px;min-height:0;overflow:hidden}
+.fc-head{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid #333333;padding-bottom:10px}
+.fc-num{font:400 40px/1 var(--font-changa-one);color:#007fff}
+.fc-label{font-size:14px;font-weight:700;color:#333333}
+.fc-sub{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#333333;margin-left:auto}
+.fc-row{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:12px;line-height:1.45;padding:6px 0;border-bottom:1px solid #333333;color:#333333}
+.fc-row:last-child{border-bottom:0}
+.fc-row .k{font-weight:700}
+.mini-chart{display:block;width:100%;height:110px;background:#ffe600;border:2px solid #333333}
+
+/* ---------- S10 · T08 Closing ---------- */
+.s-close{grid-template-columns:1fr 1fr;grid-template-rows:100%;align-content:stretch;padding:0;overflow:hidden}
+.close-left{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;padding:28px 46px 28px 72px;min-height:0}
+.globe-close{left:-380px;top:60px;width:1400px;height:1400px}
+.cloud.cl-c1{left:430px;top:72px;width:160px;height:64px}
+.house.cl-h1{left:300px;top:590px;width:96px;height:112px}
+.house.cl-h2{left:392px;top:580px;width:104px;height:122px}
+.house.cl-h3{left:480px;top:606px;width:80px;height:94px}
+.chrome-min{display:flex;justify-content:space-between;width:100%;font:400 12px/16px var(--font-arial);letter-spacing:.1em;text-transform:uppercase;color:#333333;position:relative;z-index:2}
+.manifesto{position:relative;z-index:2;margin-top:130px}
+.manifesto .meta{font:400 12px/20px var(--font-arial);letter-spacing:.14em;text-transform:uppercase;color:#ffffff}
+.manifesto h2{margin:14px 0 0;font-family:var(--font-changa-one);font-weight:700;font-size:68px;line-height:.9;color:#ffffff;font-synthesis:none;transform:rotate(-6deg);transform-origin:left center}
+.manifesto .brand-line{font:400 34px/1.1 var(--font-changa-one);color:#ffffff;margin-top:26px;transform:rotate(-6deg);transform-origin:left center}
+.manifesto .sub{font-size:14px;line-height:1.6;color:#ffffff;margin-top:20px;transform:rotate(-6deg);transform-origin:left center}
+.close-left .sig{position:relative;z-index:2;display:flex;gap:24px;margin-top:auto;font:400 12px/16px var(--font-arial);letter-spacing:.1em;text-transform:uppercase;color:#ffffff}
+.close-right{display:flex;flex-direction:column;padding:28px 72px 28px 46px;min-height:0;overflow:hidden}
+.close-body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.steps{display:flex;flex-direction:column;gap:10px;max-height:582px;overflow:hidden}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;background:#ffffff;border:2px solid #333333;padding:12px 16px 12px 12px}
+.step .n{width:40px;height:40px;border-radius:1440px;background:#007fff;color:#ffffff;font:400 18px/40px var(--font-changa-one);text-align:center}
+.step .t{font-size:16px;font-weight:700;line-height:1.3;color:#333333}
+.step .d{font-size:13px;line-height:1.45;margin-top:2px;color:#333333}
+.foot{font-size:12.5px;line-height:1.6;background:#ffffff;border:2px solid #333333;padding:10px 14px;color:#333333}
+.foot b{letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div class="deck" id="canvas">
+
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="cloud" viewBox="0 0 200 80">
+        <path d="M46 70 C18 70 10 46 28 36 C20 14 50 4 64 22 C76 2 112 6 116 30 C136 16 160 30 154 48 C176 50 180 70 158 70 Z" fill="#ffffff" stroke="#333333" stroke-width="4" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="house" viewBox="0 0 120 140">
+        <rect x="16" y="60" width="88" height="76" fill="#d9d9d9" stroke="#333333" stroke-width="4"/>
+        <path d="M16 62 V46 H34 V30 H50 V14 H70 V30 H86 V46 H104 V62 Z" fill="#ef3b2c" stroke="#333333" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="32" y="74" width="20" height="24" fill="#ffffff" stroke="#333333" stroke-width="3"/>
+        <rect x="68" y="74" width="20" height="24" fill="#ffffff" stroke="#333333" stroke-width="3"/>
+        <rect x="48" y="108" width="24" height="28" fill="#ffffff" stroke="#333333" stroke-width="3"/>
+      </symbol>
+      <symbol id="house2" viewBox="0 0 120 140">
+        <rect x="16" y="66" width="88" height="70" fill="#e6e6e6" stroke="#333333" stroke-width="4"/>
+        <path d="M8 68 L60 12 L112 68 Z" fill="#ef3b2c" stroke="#333333" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="50" y="32" width="20" height="18" fill="#ffffff" stroke="#333333" stroke-width="3"/>
+        <rect x="28" y="80" width="18" height="22" fill="#ffffff" stroke="#333333" stroke-width="3"/>
+        <rect x="74" y="80" width="18" height="22" fill="#ffffff" stroke="#333333" stroke-width="3"/>
+        <rect x="48" y="110" width="24" height="26" fill="#ffffff" stroke="#333333" stroke-width="3"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="chrome-top"><span class="ct-left">Helio Admin Vben · 项目功能全景介绍</span><span class="ct-right">v1.7.1 · 新成员上手导览</span></div>
+  <div class="chrome-bottom"><span class="cb-left">Helio Admin Vben · 开源项目 · MIT</span><span class="cb-right" id="pgRight">01 / 10</span></div>
+  <div class="dots" id="dots" role="navigation" aria-label="幻灯片导航"></div>
+
+  <!-- 01 · Cover · T01-B -->
+  <section class="slide s-cover active">
+    <div class="cover-split-text stagger">
+      <div class="cover-kicker">
+        <img class="logo" src="{{IMG_LOGO}}" alt="Helio Admin Vben 彩色渐变方形 Logo" width="52" height="52">
+        <span class="kicker">Helio Admin Vben · 开源项目</span>
+      </div>
+      <h1 class="h-display cover-title">Helio Admin<br>Vben</h1>
+      <p class="lead cover-lead">开箱即用的中后台管理前端模板 · 新成员上手导览</p>
+      <div class="cover-split-tags">
+        <span>Vue 3.2 + TypeScript + Vite 2.9</span>
+        <span>对接 Helio Admin 后端（单体 / 微服务）</span>
+        <span>MIT · vben &amp; Uncarbon</span>
+      </div>
+    </div>
+    <div class="cover-split-img">
+      <div class="globe globe-cover" aria-hidden="true"></div>
+      <svg class="cloud c1" aria-hidden="true"><use href="#cloud"/></svg>
+      <svg class="cloud c2" aria-hidden="true"><use href="#cloud"/></svg>
+      <svg class="house hc1" aria-hidden="true"><use href="#house"/></svg>
+      <svg class="house hc2" aria-hidden="true"><use href="#house2"/></svg>
+      <figure class="shot cover-shot">
+        <img src="{{IMG_DASHBOARD}}" alt="分析页仪表盘截图：左侧菜单（中后台 / 工作台 / 关于 / 系统管理），总销售额、总访问数、下载数、成交数四张 KPI 卡片，以及流量趋势、访问量面积图、转化率雷达、访问来源环图与成交占比饼图">
+      </figure>
+    </div>
+    <svg class="house hl1" aria-hidden="true"><use href="#house2"/></svg>
+    <svg class="house hl2" aria-hidden="true"><use href="#house"/></svg>
+    <span class="sticker cover-sticker" aria-hidden="true">v1.7.1</span>
+  </section>
+
+  <!-- 02 · 项目定位 · T03 Brand -->
+  <section class="slide s-brand">
+    <svg class="cloud deco-cloud" aria-hidden="true"><use href="#cloud"/></svg>
+    <div class="brand-left stagger">
+      <span class="kicker">02 / 项目定位</span>
+      <h1 class="h-1">站在 Vben 的肩膀上，<br>为 Helio 而生</h1>
+      <p class="lead">基于 Vue Vben Admin 改造适配的后台管理前端模板，开箱即用，对接 Helio Admin 后端（单体版 / 微服务版）。自 1.6.0 起可跟随源项目 main 分支更新。</p>
+      <div class="brand-stats">
+        <div><div class="k">v1.7.1</div><div class="lbl">当前版本</div></div>
+        <div><div class="k">8</div><div class="lbl">系统管理业务模块</div></div>
+        <div><div class="k">38</div><div class="lbl">组件模块</div></div>
+      </div>
+      <p class="brand-note">源项目：Vue Vben Admin · 作者 vben &amp; Uncarbon · MIT 协议 · 文档 vvbin.cn/doc-next</p>
+    </div>
+    <div class="brand-cards stagger">
+      <div class="brand-card">
+        <div class="badge">01</div>
+        <div><div class="tag">核心框架</div><div class="title">Vue 3.2 · TypeScript 4.6 · Vite 2.9</div><div class="desc">兼容 Node.js 14+，包管理使用 pnpm</div></div>
+        <div class="pill">Core</div>
+      </div>
+      <div class="brand-card">
+        <div class="badge">02</div>
+        <div><div class="tag">状态 · 路由 · UI</div><div class="title">Pinia 2.0 · Vue Router 4 · Ant Design Vue 3.2</div><div class="desc">WindiCSS + Less 负责样式，@vueuse/core 提供组合式工具</div></div>
+        <div class="pill">Stack</div>
+      </div>
+      <div class="brand-card">
+        <div class="badge">03</div>
+        <div><div class="tag">图表 · 国际化 · 网络</div><div class="title">ECharts 5.3 · LogicFlow 1.1 · vue-i18n 9 · Axios 0.26</div><div class="desc">简体中文 / English 双语；Axios 统一封装网络请求</div></div>
+        <div class="pill">Visual</div>
+      </div>
+      <div class="brand-card">
+        <div class="badge">04</div>
+        <div><div class="tag">编辑器与工具</div><div class="title">Tinymce · Vditor · CodeMirror</div><div class="desc">富文本 / Markdown / JSON 三种编辑器；xlsx、dayjs、crypto-js、zxcvbn-ts 等工具库</div></div>
+        <div class="pill">Tools</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · 功能地图 · T04 Grid Lines -->
+  <section class="slide s-lines">
+    <div class="lines-head stagger">
+      <div>
+        <span class="kicker">03 / 功能地图</span>
+        <h1 class="h-1">四大板块，拼成一套模板</h1>
+      </div>
+      <p class="lead">先看全景，再逐页深入：业务模块、框架能力、组件库与工程化，共同构成这套开箱即用的中后台模板。</p>
+    </div>
+    <div class="lines-grid stagger">
+      <div class="line-cell">
+        <span class="num">01</span>
+        <svg class="icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="14" height="14" fill="#007fff" stroke="#333333" stroke-width="2"/><rect x="22" y="4" width="14" height="14" fill="#ffffff" stroke="#333333" stroke-width="2"/><rect x="4" y="22" width="14" height="14" fill="#ffffff" stroke="#333333" stroke-width="2"/><rect x="22" y="22" width="14" height="14" fill="#007fff" stroke="#333333" stroke-width="2"/></svg>
+        <div class="name">系统管理</div>
+        <div class="en">System Management</div>
+        <div class="desc">租户 · 部门 · 角色 · 用户 · 菜单 · 参数 · 字典 · 日志，外加修改密码；全部对接真实后端接口。</div>
+        <div class="accent">8 个模块 · 详见第 4 页</div>
+      </div>
+      <div class="line-cell">
+        <span class="num">02</span>
+        <svg class="icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="32" height="28" fill="#ffffff" stroke="#333333" stroke-width="2"/><rect x="4" y="6" width="11" height="28" fill="#007fff" stroke="#333333" stroke-width="2"/><rect x="19" y="12" width="12" height="4" fill="#ffe600" stroke="#333333" stroke-width="2"/></svg>
+        <div class="name">框架能力</div>
+        <div class="en">Framework</div>
+        <div class="desc">布局与菜单模式 · 多标签页 · 设置抽屉与主题 · 国际化 · HTTP 封装 · Pinia 7 个状态模块 · 路由守卫。</div>
+        <div class="accent">源自 Vben · 详见第 6–7 页</div>
+      </div>
+      <div class="line-cell">
+        <span class="num">03</span>
+        <svg class="icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="22" width="14" height="14" fill="#ffffff" stroke="#333333" stroke-width="2"/><rect x="22" y="22" width="14" height="14" fill="#007fff" stroke="#333333" stroke-width="2"/><rect x="13" y="4" width="14" height="14" fill="#ffe600" stroke="#333333" stroke-width="2"/></svg>
+        <div class="name">组件库</div>
+        <div class="en">Components</div>
+        <div class="desc">38 个组件模块：表格 17 个示例、表单 9 个示例、3 种编辑器、Excel 导入导出、上传、二维码等。</div>
+        <div class="accent">38 个模块 · 详见第 8 页</div>
+      </div>
+      <div class="line-cell">
+        <span class="num">04</span>
+        <svg class="icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="32" height="28" fill="#ffffff" stroke="#333333" stroke-width="2"/><path d="M10 14 L16 20 L10 26" fill="none" stroke="#333333" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 26 H29" fill="none" stroke="#007fff" stroke-width="3"/></svg>
+        <div class="name">工程化</div>
+        <div class="en">Engineering</div>
+        <div class="desc">14 个 Vite 插件 · ESLint / Prettier / Stylelint · commitlint 提交规范 · Jest 测试 · 分环境配置。</div>
+        <div class="accent">14 个插件 · 详见第 9 页</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · 系统管理 · T18 Dense Table -->
+  <section class="slide s-dense-table">
+    <div class="dense-head stagger">
+      <div>
+        <span class="kicker">04 / 系统管理</span>
+        <h1 class="h-1">8 大业务模块，一套交互范式</h1>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow" aria-label="统一交互范式：列表页、新增或编辑抽屉、详情抽屉">
+          <div class="flow-step"><span class="fs-k">Step 1</span><span class="fs-t">列表页</span><span class="fs-d">BasicTable + 搜索表单</span></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><span class="fs-k">Step 2</span><span class="fs-t">新增 / 编辑抽屉</span><span class="fs-d">Drawer 表单</span></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><span class="fs-k">Step 3</span><span class="fs-t">详情抽屉</span><span class="fs-d">只读查看</span></div>
+        </div>
+        <p class="flow-note">统一交互范式：每页配置化，<code>data.ts</code> 维护表格列与表单；页面目录位于 <code>src/views/sys/</code></p>
+      </div>
+    </div>
+    <div class="dense-table stagger">
+      <div class="dt-row dt-header"><span>模块</span><span>页面目录</span><span>核心能力</span><span>交互范式</span></div>
+      <div class="dt-row"><span class="dt-label">租户管理</span><span class="dt-dir">SysTenant</span><span>多租户列表 · 新增 / 编辑抽屉 · 详情抽屉</span><span>列表 → 编辑抽屉 → 详情抽屉</span></div>
+      <div class="dt-row"><span class="dt-label">部门管理</span><span class="dt-dir">SysDept</span><span>部门树形管理 · 新增 / 编辑 · 详情</span><span>列表 → 编辑抽屉 → 详情抽屉</span></div>
+      <div class="dt-row"><span class="dt-label">角色管理</span><span class="dt-dir">SysRole</span><span>角色列表 · 新增 / 编辑 · 详情<span class="tag-hl">绑定菜单权限</span>可见菜单树勾选</span><span>列表 → 编辑抽屉 → 详情抽屉</span></div>
+      <div class="dt-row"><span class="dt-label">后台用户</span><span class="dt-dir">SysUser</span><span>用户列表 · 新增 / 编辑 · 详情<span class="tag-hl">绑定角色</span><span class="tag-hl">重置密码</span></span><span>列表 → 编辑抽屉 → 详情抽屉</span></div>
+      <div class="dt-row"><span class="dt-label">菜单管理</span><span class="dt-dir">SysMenu</span><span>后台菜单树（目录 / 菜单 / 外链）· 权限标识 · 组件路径 · 图标 · 状态 · 排序 · 详情</span><span>列表 → 编辑抽屉 → 详情抽屉</span></div>
+      <div class="dt-row"><span class="dt-label">参数管理</span><span class="dt-dir">SysParam</span><span>系统参数维护 · 新增 / 编辑 · 详情</span><span>列表 → 编辑抽屉 → 详情抽屉</span></div>
+      <div class="dt-row"><span class="dt-label">数据字典</span><span class="dt-dir">SysDataDict</span><span>字典维护 · 新增 / 编辑 · 详情</span><span>列表 → 编辑抽屉 → 详情抽屉</span></div>
+      <div class="dt-row"><span class="dt-label">系统日志</span><span class="dt-dir">SysLog</span><span>操作日志列表查询</span><span>列表查询</span></div>
+      <div class="dt-row"><span class="dt-label">修改密码</span><span class="dt-dir">SysUser/change-password</span><span>当前登录用户修改密码</span><span>独立表单</span></div>
+    </div>
+  </section>
+
+  <!-- 05 · 真实界面证据 · T12 Trio Images -->
+  <section class="slide s-trio">
+    <div class="gallery-head stagger">
+      <div>
+        <span class="kicker">05 / 真实界面</span>
+        <h1 class="h-1">眼见为实：三张真实截图</h1>
+      </div>
+      <p class="lead">来自实际运行界面（1788 × 872），对应三个关键词：看数据、配菜单、分权限。</p>
+    </div>
+    <div class="trio-grid stagger">
+      <div class="trio-main">
+        <div class="trio-img"><img src="{{IMG_DASHBOARD}}" alt="分析页仪表盘截图：左侧菜单（中后台 / 工作台 / 关于 / 系统管理），总销售额、总访问数、下载数、成交数 KPI 卡片，以及流量趋势、访问量面积图、转化率雷达、访问来源环图与成交占比饼图"></div>
+        <div class="trio-cap"><span class="label">分析页仪表盘</span><span class="title">KPI 卡片 + 流量趋势 + 转化率雷达 + 访问来源 + 成交占比</span></div>
+      </div>
+      <div class="trio-side">
+        <div class="trio-card">
+          <div class="trio-img"><img src="{{IMG_MENU}}" alt="菜单管理页截图：树形表格列出菜单名称、图标、权限标识、组件路径、路由类型、状态、排序与操作，侧边栏展开系统管理全部 8 个模块与修改密码"></div>
+          <div class="trio-cap"><span class="label">菜单管理</span><span class="title">树形表格：菜单名称 / 图标 / 权限标识 / 组件路径 / 路由类型 / 状态 / 排序 / 操作</span></div>
+        </div>
+        <div class="trio-card">
+          <div class="trio-img"><img src="{{IMG_ROLE}}" alt="角色管理页与编辑绑定菜单抽屉截图：可见菜单树勾选，角色列表包含值班管理员、甲公司管理员与超级管理员"></div>
+          <div class="trio-cap"><span class="label">角色绑定菜单</span><span class="title">可见菜单树勾选 · 值班管理员 / 甲公司管理员 / 超级管理员</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · 登录认证与权限 · T05 Team Cards -->
+  <section class="slide s-team">
+    <div class="stagger">
+      <span class="kicker">06 / 登录认证与权限</span>
+      <h1 class="h-1">登录、权限<br>与会话安全</h1>
+      <p class="lead">权限模式固定为后端菜单模式：菜单由后端接口返回，按钮级权限由 v-auth 指令控制。</p>
+      <div class="team-extra">
+        <div><b>路由守卫</b>：permissionGuard（权限）· stateGuard（状态）· paramMenuGuard（参数菜单）</div>
+        <div><b>校验组件</b>：拖拽校验 · 图片旋转还原 · 密码强度提示（zxcvbn）</div>
+        <div><b>本地缓存</b>：AES 加密（crypto-js）</div>
+      </div>
+    </div>
+    <div class="team-cards stagger">
+      <div class="team-card">
+        <span class="idx">01</span>
+        <div class="title">五种登录表单</div>
+        <div class="en-sub">5 Login Forms</div>
+        <div class="desc">账号密码登录（支持"记住我"）· 手机验证码登录 · 二维码登录 · 注册 · 重置密码</div>
+      </div>
+      <div class="team-card">
+        <span class="idx">02</span>
+        <div class="title">后端菜单权限模式</div>
+        <div class="en-sub">Backend Menu Mode</div>
+        <div class="desc">PermissionModeEnum.BACK：菜单由后端接口返回，前端 list → tree 转换后生成动态路由</div>
+      </div>
+      <div class="team-card">
+        <span class="idx">03</span>
+        <div class="title">按钮级权限</div>
+        <div class="en-sub">Button-level Auth</div>
+        <div class="desc">v-auth 权限指令 / 权限字符串判断；权限字符串持久化缓存</div>
+      </div>
+      <div class="team-card">
+        <span class="idx">04</span>
+        <div class="title">锁屏与会话安全</div>
+        <div class="en-sub">Lock &amp; Session</div>
+        <div class="desc">锁屏 LockPage / LockModal · 登录过期页 SessionTimeout · 退出登录（POST）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 · 框架能力 · T06 Refine List -->
+  <section class="slide s-refine">
+    <div class="stagger">
+      <span class="kicker">07 / 框架能力</span>
+      <h1 class="h-1">源自 Vben 的<br>框架底座</h1>
+      <p class="lead">这些能力来自 <code>src/layouts</code>、<code>src/store</code> 与 <code>src/utils</code>，新成员无需从零搭建。</p>
+      <div class="refine-note"><b>另有 feat 功能示例</b>：水印 · 打印 · 右键菜单 · 剪切板 · 消息提示 · 文件下载 · 图片预览 · 全屏 · 错误日志 · WebSocket · 请求重试 · 图标（Iconify）· 引导页 · 动画与懒加载组件</div>
+    </div>
+    <div class="refine-list stagger">
+      <div class="refine-item">
+        <span class="idx"><b>01</b>Layout</span>
+        <div><div class="h">布局与菜单</div><div class="d">默认 / iframe / 独立页面三种布局；左侧菜单 / 顶部菜单 / 混合菜单；顶栏集成面包屑、菜单搜索、全屏、锁屏、通知、文档链接、用户下拉、错误日志入口、暗黑模式切换与设置按钮</div></div>
+      </div>
+      <div class="refine-item">
+        <span class="idx"><b>02</b>Tabs</span>
+        <div><div class="h">多标签页</div><div class="d">拖拽排序 · 快捷操作 · 刷新 · 折叠 · KeepAlive 缓存 · Tab 带参</div></div>
+      </div>
+      <div class="refine-item">
+        <span class="idx"><b>03</b>Theme</span>
+        <div><div class="h">设置抽屉与主题</div><div class="d">主题色 9 种预设，顶栏 / 侧边栏预设色各 11 种；暗黑 / 灰色 / 色弱模式；内容宽度、固定 Header / Sider、菜单折叠 / 手风琴 / 拖拽宽度、多款页面过渡动画、返回顶部</div></div>
+      </div>
+      <div class="refine-item">
+        <span class="idx"><b>04</b>i18n</span>
+        <div><div class="h">国际化</div><div class="d">简体中文 / English 双语支持，顶栏一键切换语言</div></div>
+      </div>
+      <div class="refine-item">
+        <span class="idx"><b>05</b>HTTP</span>
+        <div><div class="h">HTTP 封装</div><div class="d">统一返回结构 { code, data, msg }，code = 200 为成功；HTTP 状态码映射（401 … 505）；失败默认弹窗提示；文件上传自动附带 attr 字段；路由切换可取消未完成请求</div></div>
+      </div>
+      <div class="refine-item">
+        <span class="idx"><b>06</b>Store</span>
+        <div><div class="h">状态管理（Pinia · 7 个模块）</div><div class="d">app · user · permission · multipleTab · locale · lock · errorLog</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 · 组件库 · T20 Dense List -->
+  <section class="slide s-dense-list">
+    <div class="dense-head stagger">
+      <div>
+        <span class="kicker">08 / 组件库</span>
+        <h1 class="h-1">38 个组件模块，重点看这几类</h1>
+      </div>
+      <p class="lead">目录 <code>src/components</code>；先掌握表格、表单、编辑器与 Excel，其余模块按需查阅。</p>
+    </div>
+    <div class="dense-list-grid stagger">
+      <div class="dl-item"><span class="dl-idx">01</span><div><div class="dl-title">表格 Table · 17 个示例</div><div class="dl-desc">基础 · 树形 · 远程加载 · 固定列 · 自定义列 · 搜索区域 · UseTable · RefTable · 多级表头 · 合并单元格 · 可展开 · 定高 / 头部自定义 · 表尾行合计 · 可编辑单元格 · 可编辑行 · 权限列 · 继承父元素高度</div></div></div>
+      <div class="dl-item"><span class="dl-idx">02</span><div><div class="dl-title">表单 Form · 9 个示例</div><div class="dl-desc">基础表单 · useForm · RefForm · 可收缩表单 · 表单验证 · 动态表单 · 自定义组件 · 表单增删 · 标签页 + 多级 field</div></div></div>
+      <div class="dl-item"><span class="dl-idx">03</span><div><div class="dl-title">编辑器 × 3</div><div class="dl-desc">JSON（CodeMirror）· Markdown（Vditor）· 富文本 Tinymce</div></div></div>
+      <div class="dl-item"><span class="dl-idx">04</span><div><div class="dl-title">Excel 导入导出</div><div class="dl-desc">选择导出格式 · JSON 导出 · Array 导出 · 导入</div></div></div>
+      <div class="dl-item"><span class="dl-idx">05</span><div><div class="dl-title">弹窗 · 抽屉 · 详情</div><div class="dl-desc">Modal 弹窗扩展 · Drawer 抽屉扩展 · Description 详情组件 · CardList 卡片列表</div></div></div>
+      <div class="dl-item"><span class="dl-idx">06</span><div><div class="dl-title">上传与媒体</div><div class="dl-desc">Upload 上传组件 · Cropper 图片裁剪 · Preview 图片预览 · Qrcode 二维码</div></div></div>
+      <div class="dl-item"><span class="dl-idx">07</span><div><div class="dl-title">校验与反馈</div><div class="dl-desc">Verify 验证组件 · StrengthMeter 密码强度 · CountDown 倒计时 · CountTo 数字动画 · Loading</div></div></div>
+      <div class="dl-item"><span class="dl-idx">08</span><div><div class="dl-title">导航与结构</div><div class="dl-desc">Menu / SimpleMenu · Tree 树（基础 / 搜索工具栏 / 函数操作）· Dropdown · ContextMenu 右键菜单 · Page · Container · VirtualScroll 虚拟滚动 · Transition · Time · Icon · Button</div></div></div>
+    </div>
+    <div class="dl-all"><b>38 个模块一览</b> · Application · Authority · Basic · Button · CardList · ClickOutSide · CodeEditor · Container · ContextMenu · CountDown · CountTo · Cropper · Description · Drawer · Dropdown · Excel · FlowChart · Form · Icon · Loading · Markdown · Menu · Modal · Page · Preview · Qrcode · Scrollbar · SimpleMenu · StrengthMeter · Table · Time · Tinymce · Transition · Tree · Upload · Verify · VirtualScroll</div>
+  </section>
+
+  <!-- 09 · 页面模板 · 图表地图 · 工程化 · T25 Free Triple -->
+  <section class="slide s-free-triple">
+    <div class="free-head stagger">
+      <div>
+        <span class="kicker">09 / 页面模板 · 图表地图 · 工程化</span>
+        <h1 class="h-1">模板拿来即改，配置一次到位</h1>
+      </div>
+      <p class="lead">页面模板与图表示例位于 <code>src/views</code> 的 dashboard / demo 目录；工程化配置开箱即用。</p>
+    </div>
+    <div class="free-body free-cols-3 stagger">
+      <div class="free-col">
+        <div class="card">
+          <div class="fc-head"><span class="fc-num">17</span><span class="fc-label">页面模板</span><span class="fc-sub">Templates</span></div>
+          <div class="fc-row"><span class="k">表单页</span><span>基础 / 分步 / 高级</span></div>
+          <div class="fc-row"><span class="k">详情页</span><span>基础 / 高级</span></div>
+          <div class="fc-row"><span class="k">结果页</span><span>成功 / 失败</span></div>
+          <div class="fc-row"><span class="k">个人页</span><span>个人中心 / 个人设置</span></div>
+          <div class="fc-row"><span class="k">异常页</span><span>403 / 404 / 500 / 网络错误 / 无数据</span></div>
+          <div class="fc-row"><span class="k">列表页</span><span>卡片 / 标准 / 搜索</span></div>
+          <div class="fc-row"><span class="k">权限示例</span><span>权限管理示例：前端页面 / 按钮权限、后台页面 / 按钮权限</span></div>
+          <div class="fc-row"><span class="k">外部页面</span><span>内嵌 / 外链</span></div>
+          <div class="fc-row"><span class="k">其他示例</span><span>多级菜单 · 图形编辑器（流程图）</span></div>
+        </div>
+      </div>
+      <div class="free-col">
+        <div class="card">
+          <div class="fc-head"><span class="fc-num">3</span><span class="fc-label">种地图 · 图表</span><span class="fc-sub">Charts &amp; Maps</span></div>
+          <svg class="mini-chart" viewBox="0 0 300 130" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <circle cx="62" cy="65" r="48" fill="#007fff" stroke="#333333" stroke-width="3"/>
+            <path d="M62 65 L62 17 A48 48 0 0 1 108 79 Z" fill="#ffffff" stroke="#333333" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="62" cy="65" r="20" fill="#ffe600" stroke="#333333" stroke-width="3"/>
+            <rect x="138" y="62" width="24" height="56" fill="#ffffff" stroke="#333333" stroke-width="3"/>
+            <rect x="170" y="36" width="24" height="82" fill="#007fff" stroke="#333333" stroke-width="3"/>
+            <rect x="202" y="80" width="24" height="38" fill="#ef3b2c" stroke="#333333" stroke-width="3"/>
+            <rect x="234" y="22" width="24" height="96" fill="#ffffff" stroke="#333333" stroke-width="3"/>
+            <line x1="134" y1="118" x2="264" y2="118" stroke="#333333" stroke-width="3"/>
+            <polyline points="138,54 170,30 202,70 234,16" fill="none" stroke="#333333" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+          <div class="fc-row"><span class="k">ECharts</span><span>地图 / 折线 / 饼图 / 雷达</span></div>
+          <div class="fc-row"><span class="k">地图</span><span>百度地图 · 高德地图 · 谷歌地图</span></div>
+          <div class="fc-row"><span class="k">流程图</span><span>LogicFlow 1.1 图形编辑器</span></div>
+          <div class="fc-row"><span class="k">仪表盘</span><span>2 个：分析页（KPI 卡片 + 流量趋势 + 转化率雷达 + 访问来源 + 成交占比）· 工作台（项目卡片 · 快捷导航 · 动态信息 · 销售雷达）</span></div>
+        </div>
+      </div>
+      <div class="free-col">
+        <div class="card">
+          <div class="fc-head"><span class="fc-num">14</span><span class="fc-label">个 Vite 插件</span><span class="fc-sub">Engineering</span></div>
+          <div class="fc-row"><span class="k">Vite 插件</span><span>vue · vue-jsx · mkcert（本地 HTTPS）· windicss · legacy（旧浏览器兼容）· html · svg-icons · purge-icons · style-import · visualizer（包分析）· theme · imagemin · compress（gzip / brotli）· pwa</span></div>
+          <div class="fc-row"><span class="k">规范提交</span><span>ESLint 8 · Prettier · Stylelint 14 · lint-staged · commitlint（Angular 规范）· commitizen + cz-git</span></div>
+          <div class="fc-row"><span class="k">质量</span><span>Jest 单元测试 · vue-tsc 类型检查 · 构建产物分析（npm run report）</span></div>
+          <div class="fc-row"><span class="k">环境配置</span><span>.env / .env.development / .env.test / .env.production；VITE_PORT=3100 · VITE_GLOB_API_URL · VITE_GLOB_UPLOAD_URL · VITE_GLOB_API_URL_PREFIX=/sys · VITE_BUILD_COMPRESS · VITE_USE_PWA · VITE_LEGACY · VITE_USE_IMAGEMIN</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · 收尾 · T08 Closing -->
+  <section class="slide s-close">
+    <div class="close-left">
+      <div class="globe globe-close" aria-hidden="true"></div>
+      <svg class="cloud cl-c1" aria-hidden="true"><use href="#cloud"/></svg>
+      <svg class="house cl-h1" aria-hidden="true"><use href="#house2"/></svg>
+      <svg class="house cl-h2" aria-hidden="true"><use href="#house"/></svg>
+      <svg class="house cl-h3" aria-hidden="true"><use href="#house2"/></svg>
+      <div class="chrome-min"><span>10 / 10</span><span>Closing</span></div>
+      <div class="manifesto stagger">
+        <div class="manifesto-inner">
+          <div class="meta">10 / 快速开始 · Quick Start</div>
+          <h2>六步跑通</h2>
+          <div class="brand-line">Helio Admin Vben</div>
+          <div class="sub">访问 http://127.0.0.1:3100<br>默认账号 admin / admin</div>
+        </div>
+      </div>
+      <div class="sig"><span>Helio Admin Vben</span><span>MIT</span></div>
+    </div>
+    <div class="close-right">
+      <div class="chrome-min"><span>快速开始</span><span>06 Steps</span></div>
+      <div class="close-body">
+      <div class="steps stagger">
+        <div class="step"><span class="n">1</span><div><div class="t">克隆源码</div><div class="d">从 GitHub 或 Gitee 克隆 helio-admin-vue-vben</div></div></div>
+        <div class="step"><span class="n">2</span><div><div class="t">安装 Node.js 14+</div><div class="d">建议通过 nvm 安装与管理版本</div></div></div>
+        <div class="step"><span class="n">3</span><div><div class="t">修改接口地址</div><div class="d">编辑 <code>.env.development</code> 中的 <code>VITE_GLOB_API_URL</code>（单体版 / 微服务版）</div></div></div>
+        <div class="step"><span class="n">4</span><div><div class="t">全局安装 pnpm</div><div class="d"><code>npm install -g pnpm</code></div></div></div>
+        <div class="step"><span class="n">5</span><div><div class="t">安装依赖</div><div class="d"><code>pnpm install</code></div></div></div>
+        <div class="step"><span class="n">6</span><div><div class="t">启动开发服务</div><div class="d"><code>npm run dev</code> → 浏览器访问 http://127.0.0.1:3100，账号 admin / admin</div></div></div>
+      </div>
+      <div class="foot"><b>Helio 适配要点 →</b> 所有改动处均带 <code>Helio:</code> 注释；新增 <code>src/helio</code> 目录；固定后端菜单权限模式；返回体适配 <code>{ code, data, msg }</code>，分页适配 <code>pageNum</code> / <code>records</code>。</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  var canvas = document.getElementById('canvas');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dotsWrap = document.getElementById('dots');
+  var pgRight = document.getElementById('pgRight');
+  var total = slides.length;
+  var cur = 0;
+  var dots = [];
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  for (var i = 0; i < total; i++) {
+    (function(idx){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dot';
+      b.setAttribute('aria-label', '跳转到第 ' + (idx + 1) + ' 页');
+      b.addEventListener('click', function(){ go(idx); });
+      dotsWrap.appendChild(b);
+      dots.push(b);
+    })(i);
+  }
+
+  function render(){
+    for (var i = 0; i < total; i++) {
+      dots[i].classList.toggle('on', i === cur);
+      if (i === cur) { dots[i].setAttribute('aria-current', 'true'); } else { dots[i].removeAttribute('aria-current'); }
+    }
+    pgRight.textContent = pad(cur + 1) + ' / ' + pad(total);
+  }
+
+  function go(i){
+    if (i < 0) { i = 0; }
+    if (i > total - 1) { i = total - 1; }
+    if (i === cur && slides[cur].classList.contains('active')) { render(); return; }
+    slides[cur].classList.remove('active');
+    cur = i;
+    slides[cur].classList.add('active');
+    render();
+  }
+
+  function fit(){
+    var sx = window.innerWidth / 1280;
+    var sy = window.innerHeight / 720;
+    var s = sx < sy ? sx : sy;
+    canvas.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+
+  window.addEventListener('resize', fit);
+  fit();
+
+  document.addEventListener('keydown', function(e){
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case ' ': case 'PageDown': e.preventDefault(); go(cur + 1); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': e.preventDefault(); go(cur - 1); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End': e.preventDefault(); go(total - 1); break;
+    }
+  });
+
+  var wheelAt = 0;
+  canvas.addEventListener('wheel', function(e){
+    e.preventDefault();
+    var now = Date.now();
+    if (now - wheelAt < 700) { return; }
+    wheelAt = now;
+    if (e.deltaY > 0) { go(cur + 1); } else if (e.deltaY < 0) { go(cur - 1); }
+  }, { passive: false });
+
+  var tx = 0, ty = 0;
+  canvas.addEventListener('touchstart', function(e){
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  canvas.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) { go(cur + 1); } else { go(cur - 1); }
+    }
+  }, { passive: true });
+
+  slides[0].classList.add('active');
+  render();
+})();
+</script>
+</body>
+</html>

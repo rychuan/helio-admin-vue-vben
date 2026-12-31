@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helio Admin Vben · 项目功能全景介绍</title>
+<style>
+:root{
+  --bg:#f4f4f5;--bg-2:#ffffff;--surface:#fafafa;
+  --line:#ececee;--line-strong:#d4d4d8;
+  --text:#09090b;--text-2:#52525b;--text-3:#71717a;
+  --accent:#ff5a00;--accent-2:#fe45e2;--accent-soft:rgba(255,90,0,.08);
+  --font-sans:'DM Sans','Inter','Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',ui-sans-serif,system-ui,sans-serif;
+  --font-mono:'JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --radius-card:36px;--radius-btn:14px;--radius-badge:12px;--radius-inner:22px;
+  --pad-x:72px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#e4e4e7;overflow:hidden}
+body{font-family:var(--font-sans);color:var(--text);-webkit-font-smoothing:antialiased}
+
+#deck{position:fixed;top:50%;left:50%;width:1280px;height:720px;background:var(--bg);color:var(--text);overflow:hidden;font-family:var(--font-sans);font-size:14px;line-height:1.5;box-shadow:0 10px 60px rgba(0,0,0,.16),0 2px 8px rgba(0,0,0,.08);transform:translate(-50%,-50%) scale(1)}
+
+.slide{position:absolute;inset:0;padding:56px 72px;display:grid;opacity:0;visibility:hidden;transition:opacity .5s cubic-bezier(.2,.7,.2,1),visibility .5s}
+.slide.active{opacity:1;visibility:visible}
+
+.h-display{font-size:64px;font-weight:700;line-height:1.02;color:var(--text);letter-spacing:normal}
+.h-1{font-size:40px;font-weight:700;line-height:1.15;color:var(--text);letter-spacing:normal}
+.h-2{font-size:24px;font-weight:600;line-height:1.35;color:var(--text)}
+.lead{font-size:15px;font-weight:400;line-height:1.6;color:var(--text-2)}
+.body{font-size:13px;font-weight:400;line-height:1.55;color:var(--text-2)}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:500;letter-spacing:.03em;text-transform:uppercase;color:var(--text-2);line-height:1.2}
+.kicker::before{content:"";display:inline-block;width:24px;height:3px;background:var(--accent);border-radius:2px;flex-shrink:0}
+.card{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius-card)}
+
+.chrome{position:absolute;left:var(--pad-x);right:var(--pad-x);display:flex;justify-content:space-between;align-items:center;font-size:12px;line-height:1.3;z-index:5;pointer-events:none}
+.chrome-top{top:22px}
+.chrome-bottom{bottom:22px}
+.chrome span{color:var(--text-3)}
+.chrome .c-brand{font-weight:500}
+.chrome .c-brand i{font-style:normal;font-weight:600;color:var(--text)}
+#deck[data-chrome="split"] .chrome .c-left{color:#ffffff}
+#deck[data-chrome="split"] .chrome .c-brand i{color:#ffffff}
+.dots{position:absolute;left:0;right:0;bottom:20px;width:max-content;margin:0 auto;display:flex;gap:7px;padding:7px 10px;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius-badge);z-index:6}
+.dots button{display:block;width:8px;height:8px;border:0;border-radius:8px;background:var(--line-strong);cursor:pointer;padding:0;transition:width .3s cubic-bezier(.2,.7,.2,1),background .3s}
+.dots button.active{width:24px;background:var(--accent)}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.slide .stagger>*{opacity:0}
+.slide.active .stagger>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) forwards}
+.slide.active .stagger>*:nth-child(1){animation-delay:.03s}
+.slide.active .stagger>*:nth-child(2){animation-delay:.11s}
+.slide.active .stagger>*:nth-child(3){animation-delay:.19s}
+.slide.active .stagger>*:nth-child(4){animation-delay:.27s}
+.slide.active .stagger>*:nth-child(5){animation-delay:.35s}
+.slide.active .stagger>*:nth-child(6){animation-delay:.43s}
+.slide.active .stagger>*:nth-child(7){animation-delay:.51s}
+.slide.active .stagger>*:nth-child(8){animation-delay:.59s}
+.slide.active .stagger>*:nth-child(9){animation-delay:.67s}
+.slide.active .stagger>*:nth-child(10){animation-delay:.75s}
+.slide.active .stagger>*:nth-child(n+11){animation-delay:.83s}
+
+/* S1 cover split */
+.s-cover{grid-template-columns:.86fr 1.14fr;padding:0;gap:0}
+.cover-left{background:var(--text);color:#fff;padding:56px 40px 56px 72px;display:flex;flex-direction:column;justify-content:center;min-height:0;max-height:720px;overflow:hidden}
+.cover-left .kicker{color:#d4d4d8}
+.cover-logo{width:48px;height:48px;border-radius:var(--radius-badge);object-fit:cover;display:block;margin-bottom:18px}
+.s-cover .h-display{color:#fff;margin-top:16px}
+.cover-sub{font-size:26px;font-weight:600;line-height:1.35;color:#fff;margin-top:14px}
+.s-cover .lead{color:#d4d4d8;margin-top:16px;max-width:34ch;font-size:14px}
+.cover-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.cover-tags span{font-size:11px;line-height:1;padding:7px 12px;border:1px solid #3f3f46;border-radius:var(--radius-badge);color:#e4e4e7;white-space:nowrap}
+.cover-right{background:var(--bg);padding:56px 48px 56px 36px;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0;overflow:hidden}
+.cover-shot{background:#fff;border:1px solid var(--line);border-radius:var(--radius-card);padding:14px;height:352px;overflow:hidden}
+.cover-shot img{display:block;width:100%;height:100%;object-fit:contain}
+.cover-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cover-metric{background:#fff;border:1px solid var(--line);border-radius:var(--radius-btn);padding:14px 16px}
+.cover-metric b{display:block;font-size:26px;font-weight:700;line-height:1.1;color:var(--text)}
+.cover-metric span{display:block;font-size:11px;color:var(--text-3);margin-top:4px}
+
+/* S2 brand */
+.s-brand{grid-template-columns:.45fr .55fr;gap:48px;align-items:center}
+.brand-left{align-self:center;max-height:582px;overflow:hidden}
+.brand-left .h-1{margin-top:18px;font-size:36px;line-height:1.22}
+.brand-left .lead{margin-top:18px;font-size:14px}
+.stat-row{margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-top:22px;border-top:1px solid var(--line)}
+.stat-row .k{font-size:34px;font-weight:700;line-height:1.1;color:var(--text)}
+.stat-row .lbl{font-size:12px;color:var(--text-3);margin-top:6px}
+.brand-cards{display:flex;flex-direction:column;gap:14px;max-height:582px;overflow:hidden;align-content:center}
+.brand-card{display:grid;grid-template-columns:40px 1fr auto;gap:16px;padding:20px 24px;align-items:start}
+.brand-card .num{font-size:22px;font-weight:700;color:var(--line-strong);line-height:1.1}
+.brand-card .tag{font-size:11px;font-weight:500;color:var(--accent)}
+.brand-card .title{font-size:17px;font-weight:600;color:var(--text);margin-top:4px;line-height:1.3}
+.brand-card .desc{font-size:13px;color:var(--text-2);margin-top:6px;line-height:1.5}
+.brand-card .badge{font-size:11px;padding:6px 12px;border:1px solid var(--line);border-radius:var(--radius-badge);color:var(--text-3);white-space:nowrap}
+
+/* S3 grid lines */
+.s-lines{display:flex!important;flex-direction:column;justify-content:center;gap:28px}
+.lines-head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px}
+.lines-head .h-1{font-size:38px;margin-top:12px}
+.lines-head .lead{font-size:14px;max-width:40ch;text-align:right}
+.lines-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden;flex-shrink:0}
+.line-cell{position:relative;background:var(--bg-2);padding:26px 22px 22px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.line-cell .num{position:absolute;top:22px;right:24px;font-size:12px;font-weight:500;color:var(--line-strong)}
+.line-cell .metric{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.line-cell .metric b{font-size:44px;font-weight:700;line-height:1;color:var(--text)}
+.line-cell .metric span{font-size:12px;color:var(--text-3)}
+.line-cell .name{font-size:18px;font-weight:600;color:var(--text);margin-top:10px}
+.line-cell .en{font-size:10px;color:#a1a1aa;text-transform:uppercase;letter-spacing:.04em}
+.line-cell .desc{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.line-cell .desc li{font-size:12px;line-height:1.5;color:var(--text-2);padding-left:12px;position:relative}
+.line-cell .desc li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.line-cell .accent{margin-top:auto;padding-top:12px;font-size:10px;color:var(--accent);font-family:var(--font-mono)}
+
+/* S4 dense table */
+.s-dense-table{grid-template-rows:auto auto;align-content:center;gap:18px}
+.dense-head{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:32px}
+.dense-head .h-1{font-size:40px;line-height:1.1;margin-top:10px}
+.dense-head .h-1 small{font-size:16px;font-weight:600;color:var(--text-3);margin-left:12px}
+.dense-lead{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.dense-lead .lead{max-width:64ch;font-size:13px;text-align:right}
+.flow{display:flex;align-items:center;gap:8px}
+.flow-step{font-size:12px;font-weight:600;line-height:1.2;color:var(--text);background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius-btn);padding:6px 12px;white-space:nowrap}
+.flow-step small{display:block;font-weight:400;color:var(--text-3);font-size:10px;margin-top:2px}
+.flow i{font-style:normal;color:var(--accent);font-weight:700}
+.dense-table{display:flex;flex-direction:column;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden;max-height:582px}
+.dt-row{display:grid;grid-template-columns:140px 190px 1fr 290px;gap:12px;padding:9px 20px 9px 24px;border-bottom:1px solid var(--line);align-items:center;font-size:13px;line-height:1.4;color:var(--text-2)}
+.dt-row:nth-child(even){background:var(--surface)}
+.dt-row:last-child{border-bottom:0}
+.dt-header{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;background:var(--surface);color:var(--text-3);padding:12px 20px 12px 24px}
+.dt-label{font-weight:600;color:var(--text);font-size:14px}
+.dt-code{font-family:var(--font-mono);font-size:11.5px;color:var(--text-3)}
+.pills{display:flex;flex-wrap:wrap;gap:4px}
+.pill{display:inline-block;font-style:normal;font-size:10.5px;line-height:1;padding:5px 9px;border-radius:var(--radius-badge);background:var(--bg);color:var(--text-2);border:1px solid var(--line);white-space:nowrap}
+.pill.hot{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+
+/* S5 trio */
+.s-trio{padding-top:72px;padding-bottom:76px;gap:14px;grid-template-rows:auto 1fr}
+.gallery-head{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:32px}
+.gallery-head .h-1{font-size:36px;margin-top:10px}
+.gallery-head .lead{font-size:13px;align-self:end;text-align:right}
+.trio-grid{grid-template-columns:1.25fr 1fr;gap:14px;min-height:0;overflow:hidden}
+.trio-main{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:14px}
+.trio-side{display:grid;grid-template-rows:1fr 1fr;gap:14px;min-height:0}
+.trio-card{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:14px}
+.trio-img{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--surface);border-radius:var(--radius-inner)}
+.trio-img img{display:block;width:100%;height:100%;object-fit:contain}
+.trio-cap{display:flex;align-items:baseline;gap:10px;padding-top:10px;flex-shrink:0}
+.trio-cap .label{font-size:11px;font-weight:600;color:var(--accent);white-space:nowrap}
+.trio-cap .title{font-size:12px;line-height:1.4;color:var(--text-2)}
+
+/* S6 team cards */
+.s-team{grid-template-columns:40% 1fr;gap:56px;align-items:center}
+.team-left{align-self:center;max-height:582px;overflow:hidden}
+.team-left .h-1{margin-top:16px;font-size:36px;line-height:1.22}
+.team-left .lead{margin-top:16px;font-size:14px}
+.mini-flow{margin-top:26px;display:flex;flex-direction:column;gap:6px}
+.mini-flow .mf-step{font-size:12px;font-weight:600;line-height:1.2;color:var(--text);background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius-btn);padding:9px 12px}
+.mini-flow .mf-step small{display:block;font-weight:400;font-size:10px;color:var(--text-3);margin-top:2px}
+.mini-flow .mf-arrow{font-size:12px;font-weight:700;color:var(--accent);padding-left:14px;line-height:1}
+.team-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-height:582px;overflow:hidden;align-content:center}
+.team-card{padding:24px;min-height:176px;display:flex;flex-direction:column;gap:10px}
+.team-card .idx{font-size:11px;font-weight:600;color:var(--accent)}
+.team-card .title{font-size:19px;font-weight:600;color:var(--text);margin-top:6px;line-height:1.3}
+.team-card .en-sub{font-size:11px;color:#a1a1aa}
+.team-card .desc{font-size:13px;line-height:1.55;margin-top:auto;color:var(--text-2)}
+
+/* S7 refine list */
+.s-refine{grid-template-columns:34% 1fr;gap:56px;align-items:center}
+.refine-left{align-self:center;max-height:582px;overflow:hidden}
+.refine-left .h-1{margin-top:16px;font-size:36px;line-height:1.22}
+.refine-left .lead{margin-top:16px;font-size:14px}
+.refine-list{display:grid;align-content:center;max-height:582px;overflow:hidden}
+.refine-item{display:grid;grid-template-columns:96px 1fr;gap:24px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.refine-item:last-child{border-bottom:0}
+.refine-item .idx{font-size:12px;color:var(--text-3);padding-top:4px}
+.refine-item .idx b{color:var(--text);font-size:14px}
+.refine-item .h{font-size:20px;font-weight:600;color:var(--text);line-height:1.3}
+.refine-item .h em{font-style:normal;font-size:12px;font-weight:600;color:var(--accent);margin-left:8px}
+.refine-item .d{font-size:13px;line-height:1.5;margin-top:4px;color:var(--text-2)}
+
+/* S8 library */
+.s-dense-list{grid-template-rows:auto auto;align-content:center;gap:18px}
+.lib-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-height:582px;overflow:hidden}
+.lib-col{padding:24px 26px;display:flex;flex-direction:column;gap:18px;min-height:0;overflow:hidden}
+.lib-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.lib-title b{font-size:15px;font-weight:700;color:var(--text)}
+.lib-title span{font-size:11px;font-weight:600;color:var(--accent)}
+.tags{display:grid;gap:6px}
+.tags.c3{grid-template-columns:repeat(3,1fr)}
+.tags.wrap{display:flex;flex-wrap:wrap;gap:5px}
+.tags span{font-size:11px;line-height:1.2;padding:7px 8px;border:1px solid var(--line);border-radius:var(--radius-badge);background:var(--surface);color:var(--text-2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags.wrap span{text-align:left}
+.tags.hot span{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+
+/* S9 free triple */
+.s-free-triple{grid-template-rows:auto auto;gap:20px;align-content:center;height:100%}
+.free-head{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:32px}
+.free-head .h-1{font-size:40px;line-height:1.1;margin-top:10px}
+.free-head .lead{max-width:52ch;font-size:13px;align-self:end;text-align:right}
+.tpl-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;align-items:stretch;max-height:582px;overflow:hidden}
+.tpl-col{padding:24px 24px 22px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tpl-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.tpl-head b{font-size:16px;font-weight:700;color:var(--text)}
+.tpl-head span{font-size:11px;font-weight:600;color:var(--accent)}
+.tpl-row{display:grid;grid-template-columns:56px 26px 1fr;column-gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line)}
+.tpl-row .cat{font-size:12.5px;font-weight:600;color:var(--text)}
+.tpl-row b{font-size:14px;font-weight:700;color:var(--accent)}
+.tpl-row .items{font-size:11.5px;color:var(--text-2);line-height:1.4}
+.tpl-group{margin-top:12px;padding-top:10px;border-top:1px solid var(--line-strong)}
+.sub-title{font-size:11px;font-weight:600;color:var(--text);margin:12px 0 6px}
+.sub-title.first{margin-top:0}
+.sub-text{font-size:11.5px;line-height:1.5;color:var(--text-2)}
+.mini-chart{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.mini-chart .mc-title{font-size:11px;color:var(--text-3);margin-bottom:4px}
+.mini-chart svg{display:block;width:100%;height:110px}
+.chart-bar-primary{fill:var(--text)}
+.chart-bar-accent{fill:var(--accent)}
+.chart-label{fill:var(--text-3);font-size:10px}
+.chart-value{fill:var(--text);font-size:11px;font-weight:600}
+
+/* S10 closing */
+.s-close{grid-template-columns:1fr 1fr;padding:0;gap:0}
+.close-left{background:var(--text);color:#fff;padding:64px 48px 64px 72px;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
+.manifesto{max-height:582px;overflow:hidden}
+.manifesto .meta{display:flex;align-items:center;gap:10px;font-size:12px;color:#d4d4d8;font-weight:500}
+.manifesto .meta img{width:32px;height:32px;border-radius:var(--radius-badge);object-fit:cover}
+.manifesto h2{font-size:68px;font-weight:700;line-height:1;color:#fff;margin-top:22px}
+.manifesto .sub{font-size:15px;color:#d4d4d8;margin-top:18px;line-height:1.5}
+.manifesto .sub b{color:#fff}
+.manifesto .note{margin-top:26px;padding:14px 16px;background:#18181b;border:1px solid #27272a;border-radius:var(--radius-btn);font-size:12.5px;line-height:1.55;color:#d4d4d8;max-width:46ch}
+.manifesto .note b{color:#fff}
+.close-right{background:var(--bg-2);color:var(--text);padding:64px 72px 64px 48px;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
+.steps-wrap{max-height:582px;overflow:hidden}
+.steps-wrap .kicker{color:var(--text-2)}
+.steps{list-style:none;margin-top:14px}
+.steps li{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:9px 10px;border-bottom:1px solid var(--line);align-items:start}
+.steps li:last-child{border-bottom:0}
+.steps .n{font-size:11px;font-weight:700;color:var(--text);background:var(--bg);border-radius:var(--radius-btn);padding:6px 0;text-align:center;line-height:1}
+.steps .t{font-size:14px;font-weight:600;color:var(--text);line-height:1.3}
+.steps .d{font-size:12px;color:var(--text-2);margin-top:3px;line-height:1.45}
+.steps li.hot{background:var(--accent-soft);border-radius:var(--radius-btn);border-bottom-color:transparent}
+.steps li.hot .n{background:var(--accent);color:#fff}
+.cta{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--text);color:#fff;border-radius:var(--radius-btn);padding:13px 18px;font-size:13px;font-weight:600}
+.cta small{font-size:11.5px;font-weight:400;color:#d4d4d8}
+</style>
+</head>
+<body>
+<div id="deck" data-chrome="split">
+
+<section class="slide s-cover active" data-chrome="split">
+  <div class="cover-left stagger">
+    <img class="cover-logo" src="{{IMG_LOGO}}" alt="Helio Admin Vben 图标" width="48" height="48">
+    <span class="kicker">Helio Admin Vben · v1.7.1</span>
+    <h1 class="h-display">Helio Admin<br>Vben</h1>
+    <div class="cover-sub">开箱即用的中后台管理前端模板</div>
+    <p class="lead">基于 Vue Vben Admin 改造适配，对接 Helio Admin 后端（单体版 / 微服务版）；本册聚焦组件与页面模板全景。</p>
+    <div class="cover-tags"><span>Vue 3.2 + TypeScript 4.6 + Vite 2.9</span><span>MIT 开源协议</span><span>37 组件 · 17 页面模板</span></div>
+  </div>
+  <div class="cover-right stagger">
+    <div class="cover-shot"><img src="{{IMG_DASHBOARD}}" alt="分析页仪表盘截图：左侧菜单、总销售额 / 总访问数 / 下载数 / 成交数 KPI 卡片，以及流量趋势、转化率雷达、访问来源环图与成交占比饼图"></div>
+    <div class="cover-metrics">
+      <div class="cover-metric"><b>37</b><span>组件模块</span></div>
+      <div class="cover-metric"><b>17</b><span>页面模板</span></div>
+      <div class="cover-metric"><b>8</b><span>业务模块</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s-brand" data-chrome="light">
+  <div class="brand-left stagger">
+    <span class="kicker">02 / 项目定位</span>
+    <h1 class="h-1">改造适配 Vue Vben Admin<br>对接 Helio Admin 后端</h1>
+    <p class="lead">后台管理前端模板，开箱即用，对接 Helio Admin 后端（单体版 / 微服务版）。自 1.6.0 起可跟随源项目 main 分支更新；源项目作者 vben &amp; Uncarbon，协议 MIT。</p>
+    <div class="stat-row">
+      <div><div class="k">v1.7.1</div><div class="lbl">当前版本</div></div>
+      <div><div class="k">14+</div><div class="lbl">Node.js 版本要求</div></div>
+      <div><div class="k">3100</div><div class="lbl">开发服务端口</div></div>
+    </div>
+  </div>
+  <div class="brand-cards stagger">
+    <div class="brand-card card"><div class="num">01</div><div><div class="tag">核心框架</div><div class="title">Vue 3.2 + TypeScript 4.6 + Vite 2.9</div><div class="desc">Pinia 2.0 状态管理 · Vue Router 4 路由</div></div><div class="badge">CORE</div></div>
+    <div class="brand-card card"><div class="num">02</div><div><div class="tag">UI 与样式</div><div class="title">Ant Design Vue 3.2 + WindiCSS + Less</div><div class="desc">组件库与原子化 CSS，主题色可在设置抽屉中切换</div></div><div class="badge">UI</div></div>
+    <div class="brand-card card"><div class="num">03</div><div><div class="tag">可视化与编辑</div><div class="title">ECharts 5.3 · LogicFlow 1.1</div><div class="desc">Tinymce 富文本 · Vditor Markdown · CodeMirror JSON 编辑器</div></div><div class="badge">VIZ</div></div>
+    <div class="brand-card card"><div class="num">04</div><div><div class="tag">网络与国际化</div><div class="title">Axios 0.26 统一封装 · vue-i18n 9</div><div class="desc">简体中文 / English 双语；dayjs、@vueuse/core、xlsx 等工具库</div></div><div class="badge">NET</div></div>
+  </div>
+</section>
+
+<section class="slide s-lines" data-chrome="light">
+  <div class="lines-head stagger">
+    <div><span class="kicker">03 / 功能地图</span><h1 class="h-1">四大板块构成完整的中后台开发底座</h1></div>
+    <p class="lead">从业务模块、框架能力到组件库与工程化，覆盖前端开发全链路。</p>
+  </div>
+  <div class="lines-grid stagger">
+    <div class="line-cell"><span class="num">01</span><div class="metric"><b>8</b><span>业务模块</span></div><div class="name">系统管理</div><div class="en">System Management</div><ul class="desc"><li>租户 · 部门 · 角色 · 后台用户</li><li>菜单 · 参数 · 数据字典 · 系统日志</li><li>修改密码 · 统一列表 / 抽屉范式</li></ul><div class="accent">src/views/sys/</div></div>
+    <div class="line-cell"><span class="num">02</span><div class="metric"><b>3×3</b><span>布局 × 菜单模式</span></div><div class="name">框架能力</div><div class="en">Framework</div><ul class="desc"><li>多标签页 · KeepAlive 缓存</li><li>设置抽屉：主题色 9 种预设</li><li>国际化 · HTTP 封装 · Pinia 7 模块</li><li>路由守卫</li></ul><div class="accent">src/layouts · store · utils</div></div>
+    <div class="line-cell"><span class="num">03</span><div class="metric"><b>37</b><span>组件模块</span></div><div class="name">组件库</div><div class="en">Components</div><ul class="desc"><li>表格 Table · 17 个示例</li><li>表单 Form · 9 个示例</li><li>编辑器 3 种 · Excel 导入导出</li></ul><div class="accent">src/components</div></div>
+    <div class="line-cell"><span class="num">04</span><div class="metric"><b>14</b><span>Vite 插件</span></div><div class="name">工程化</div><div class="en">Engineering</div><ul class="desc"><li>Lint 与提交规范（commitlint）</li><li>Jest 单元测试 · vue-tsc 类型检查</li><li>分环境配置 .env.*</li></ul><div class="accent">build · .env.*</div></div>
+  </div>
+</section>
+
+<section class="slide s-dense-table" data-chrome="light">
+  <div class="dense-head stagger">
+    <div><span class="kicker">04 / 系统管理</span><h1 class="h-1">8 大业务模块<small>+ 修改密码</small></h1></div>
+    <div class="dense-lead">
+      <p class="lead">全部对接真实后端接口（src/views/sys/），每页配置化：data.ts 维护表格列与表单。</p>
+      <div class="flow"><span class="flow-step">列表页<small>BasicTable + 搜索表单</small></span><i>→</i><span class="flow-step">新增 / 编辑抽屉</span><i>→</i><span class="flow-step">详情抽屉</span></div>
+    </div>
+  </div>
+  <div class="dense-table stagger">
+    <div class="dt-row dt-header"><span>模块</span><span>页面目录</span><span>核心能力</span><span>交互形态</span></div>
+    <div class="dt-row"><span class="dt-label">租户管理</span><span class="dt-code">SysTenant</span><span>多租户列表、新增 / 编辑抽屉、详情抽屉</span><span class="pills"><em class="pill">列表</em><em class="pill">编辑抽屉</em><em class="pill">详情抽屉</em></span></div>
+    <div class="dt-row"><span class="dt-label">部门管理</span><span class="dt-code">SysDept</span><span>部门树形管理、新增 / 编辑、详情</span><span class="pills"><em class="pill">树形</em><em class="pill">编辑</em><em class="pill">详情</em></span></div>
+    <div class="dt-row"><span class="dt-label">角色管理</span><span class="dt-code">SysRole</span><span>角色列表、新增 / 编辑、详情、绑定菜单权限（可见菜单树勾选）</span><span class="pills"><em class="pill">列表</em><em class="pill">编辑</em><em class="pill">详情</em><em class="pill hot">绑定菜单权限</em></span></div>
+    <div class="dt-row"><span class="dt-label">后台用户</span><span class="dt-code">SysUser</span><span>用户列表、新增 / 编辑、详情、绑定角色、重置密码</span><span class="pills"><em class="pill">列表</em><em class="pill">编辑</em><em class="pill">详情</em><em class="pill hot">绑定角色</em><em class="pill hot">重置密码</em></span></div>
+    <div class="dt-row"><span class="dt-label">菜单管理</span><span class="dt-code">SysMenu</span><span>后台菜单树（目录 / 菜单 / 外链）、权限标识、组件路径、图标、状态、排序</span><span class="pills"><em class="pill">树形表格</em><em class="pill">编辑</em><em class="pill">详情</em></span></div>
+    <div class="dt-row"><span class="dt-label">参数管理</span><span class="dt-code">SysParam</span><span>系统参数维护、新增 / 编辑、详情</span><span class="pills"><em class="pill">列表</em><em class="pill">编辑</em><em class="pill">详情</em></span></div>
+    <div class="dt-row"><span class="dt-label">数据字典</span><span class="dt-code">SysDataDict</span><span>字典维护、新增 / 编辑、详情</span><span class="pills"><em class="pill">列表</em><em class="pill">编辑</em><em class="pill">详情</em></span></div>
+    <div class="dt-row"><span class="dt-label">系统日志</span><span class="dt-code">SysLog</span><span>操作日志列表查询</span><span class="pills"><em class="pill">列表</em><em class="pill">查询</em></span></div>
+    <div class="dt-row"><span class="dt-label">修改密码</span><span class="dt-code">SysUser/change-password</span><span>当前登录用户修改密码</span><span class="pills"><em class="pill">独立表单页</em></span></div>
+  </div>
+</section>
+
+<section class="slide s-trio" data-chrome="light">
+  <div class="gallery-head stagger">
+    <div><span class="kicker">05 / 真实界面</span><h1 class="h-1">三张真实截图：仪表盘 · 菜单管理 · 角色绑定菜单</h1></div>
+    <p class="lead">均为 1788×872 的真实运行界面截图</p>
+  </div>
+  <div class="trio-grid stagger">
+    <div class="trio-main card">
+      <div class="trio-img"><img src="{{IMG_DASHBOARD}}" alt="分析页仪表盘截图：总销售额 / 总访问数 / 下载数 / 成交数 KPI 卡片，以及流量趋势、转化率雷达、访问来源环图与成交占比饼图"></div>
+      <div class="trio-cap"><span class="label">01 · 分析页仪表盘</span><span class="title">KPI 卡片 + 流量趋势 + 转化率雷达 + 访问来源 + 成交占比</span></div>
+    </div>
+    <div class="trio-side">
+      <div class="trio-card card">
+        <div class="trio-img"><img src="{{IMG_MENU}}" alt="菜单管理页截图：树形表格列出菜单名称、图标、权限标识、组件路径、路由类型、状态、排序与操作，侧边栏展开系统管理全部模块"></div>
+        <div class="trio-cap"><span class="label">02 · 菜单管理</span><span class="title">树形表格：菜单名称 / 图标 / 权限标识 / 组件路径 / 路由类型 / 状态 / 排序 / 操作</span></div>
+      </div>
+      <div class="trio-card card">
+        <div class="trio-img"><img src="{{IMG_ROLE}}" alt="角色管理页与编辑绑定菜单抽屉截图：可见菜单树勾选，角色列表包含值班管理员、甲公司管理员与超级管理员"></div>
+        <div class="trio-cap"><span class="label">03 · 角色绑定菜单</span><span class="title">可见菜单树勾选；角色列表含值班管理员 / 甲公司管理员 / 超级管理员</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s-team" data-chrome="light">
+  <div class="team-left stagger">
+    <span class="kicker">06 / 登录认证与权限</span>
+    <h1 class="h-1">5 种登录表单，权限固定为后端菜单模式</h1>
+    <p class="lead">菜单由后端接口返回并生成动态路由；按钮级权限通过 v-auth 指令控制。</p>
+    <div class="mini-flow">
+      <div class="mf-step">后端菜单接口<small>菜单由后端接口返回</small></div>
+      <div class="mf-arrow">↓</div>
+      <div class="mf-step">list → tree 转换<small>前端将菜单列表转为树形结构</small></div>
+      <div class="mf-arrow">↓</div>
+      <div class="mf-step">生成动态路由<small>PermissionModeEnum.BACK</small></div>
+      <div class="mf-arrow">↓</div>
+      <div class="mf-step">页面与按钮权限<small>v-auth 指令 / 权限字符串判断</small></div>
+    </div>
+  </div>
+  <div class="team-cards stagger">
+    <div class="team-card card"><span class="idx">— 01</span><div class="title">登录表单 × 5</div><div class="en-sub">Login Forms</div><div class="desc">账号密码登录（支持“记住我”）· 手机验证码登录 · 二维码登录 · 注册 · 重置密码</div></div>
+    <div class="team-card card"><span class="idx">— 02</span><div class="title">后端菜单权限模式</div><div class="en-sub">PermissionModeEnum.BACK</div><div class="desc">去除 roleList / permCode，改用权限字符串；菜单在前端由列表转树后生成动态路由</div></div>
+    <div class="team-card card"><span class="idx">— 03</span><div class="title">按钮级权限</div><div class="en-sub">v-auth Directive</div><div class="desc">v-auth 权限指令 / 权限字符串判断，权限字符串持久化缓存</div></div>
+    <div class="team-card card"><span class="idx">— 04</span><div class="title">会话安全</div><div class="en-sub">Session &amp; Lock</div><div class="desc">锁屏 LockPage / LockModal · 登录过期页 SessionTimeout · 退出登录（POST）· 拖拽校验 · 密码强度提示（zxcvbn）· 本地缓存 AES 加密</div></div>
+  </div>
+</section>
+
+<section class="slide s-refine" data-chrome="light">
+  <div class="refine-left stagger">
+    <span class="kicker">07 / 框架能力</span>
+    <h1 class="h-1">源自 Vben 的框架能力，开箱即用</h1>
+    <p class="lead">src/layouts · src/store · src/utils：布局、标签页、主题、国际化、网络请求与状态管理均已就位。</p>
+    <div class="stat-row">
+      <div><div class="k">9</div><div class="lbl">预设主题色</div></div>
+      <div><div class="k">11</div><div class="lbl">顶栏 / 侧边栏预设色</div></div>
+      <div><div class="k">2</div><div class="lbl">支持语言</div></div>
+    </div>
+  </div>
+  <div class="refine-list stagger">
+    <div class="refine-item"><span class="idx"><b>01</b> · Layout</span><div><div class="h">布局与菜单模式</div><div class="d">默认布局 / iframe 布局 / 独立页面布局；左侧菜单 / 顶部菜单 / 混合菜单</div></div></div>
+    <div class="refine-item"><span class="idx"><b>02</b> · Tabs</span><div><div class="h">多标签页</div><div class="d">拖拽排序、快捷操作、刷新、折叠、KeepAlive 缓存、Tab 带参</div></div></div>
+    <div class="refine-item"><span class="idx"><b>03</b> · Theme</span><div><div class="h">设置抽屉与主题<em>主题色 9 种预设</em></div><div class="d">顶栏 / 侧边栏预设色各 11 种；暗黑模式、灰色模式、色弱模式、多款页面过渡动画、返回顶部</div></div></div>
+    <div class="refine-item"><span class="idx"><b>04</b> · I18N · HTTP</span><div><div class="h">国际化与 HTTP 封装</div><div class="d">简体中文 / English 顶栏切换；统一返回结构 { code, data, msg }，code = 200 为成功，HTTP 状态码映射，路由切换可取消未完成请求</div></div></div>
+    <div class="refine-item"><span class="idx"><b>05</b> · Pinia</span><div><div class="h">状态管理<em>Pinia 7 模块</em></div><div class="d">app、user、permission、multipleTab、locale、lock、errorLog</div></div></div>
+    <div class="refine-item"><span class="idx"><b>06</b> · Guard</span><div><div class="h">路由守卫</div><div class="d">permissionGuard 权限守卫 · stateGuard 状态守卫 · paramMenuGuard 参数菜单守卫</div></div></div>
+  </div>
+</section>
+
+<section class="slide s-dense-list" data-chrome="light">
+  <div class="dense-head stagger">
+    <div><span class="kicker">08 / 组件库</span><h1 class="h-1">37 个组件模块，表格与表单示例最丰富</h1></div>
+    <p class="lead">src/components：以 Table / Form 为核心，配套 3 种编辑器、Excel 导入导出与常用业务组件，可直接组合成页面。</p>
+  </div>
+  <div class="lib-grid stagger">
+    <div class="lib-col card">
+      <div><div class="lib-title"><b>Table 表格</b><span>17 个示例</span></div>
+        <div class="tags c3"><span>基础表格</span><span>树形表格</span><span>远程加载</span><span>固定列</span><span>自定义列</span><span>搜索区域</span><span>UseTable</span><span>RefTable</span><span>多级表头</span><span>合并单元格</span><span>可展开</span><span>定高 / 头部自定义</span><span>表尾行合计</span><span>可编辑单元格</span><span>可编辑行</span><span>权限列</span><span>继承父元素高度</span></div>
+      </div>
+      <div><div class="lib-title"><b>Form 表单</b><span>9 个示例</span></div>
+        <div class="tags c3"><span>基础表单</span><span>useForm</span><span>RefForm</span><span>可收缩表单</span><span>表单验证</span><span>动态表单</span><span>自定义组件</span><span>表单增删</span><span>标签页 + 多级 field</span></div>
+      </div>
+    </div>
+    <div class="lib-col card">
+      <div><div class="lib-title"><b>编辑器</b><span>3 种</span></div>
+        <div class="tags wrap hot"><span>JSON · CodeMirror</span><span>Markdown · Vditor</span><span>富文本 · Tinymce</span></div>
+      </div>
+      <div><div class="lib-title"><b>Excel</b><span>导入导出</span></div>
+        <div class="tags wrap hot"><span>选择导出格式</span><span>JSON 导出</span><span>Array 导出</span><span>导入</span></div>
+      </div>
+      <div><div class="lib-title"><b>组件模块清单</b><span>共 37 个</span></div>
+        <div class="tags wrap"><span>Application</span><span>Authority</span><span>Basic</span><span>Button</span><span>CardList</span><span>ClickOutSide</span><span>CodeEditor</span><span>Container</span><span>ContextMenu</span><span>CountDown</span><span>CountTo</span><span>Cropper</span><span>Description</span><span>Drawer</span><span>Dropdown</span><span>Excel</span><span>FlowChart</span><span>Form</span><span>Icon</span><span>Loading</span><span>Markdown</span><span>Menu</span><span>Modal</span><span>Page</span><span>Preview</span><span>Qrcode</span><span>Scrollbar</span><span>SimpleMenu</span><span>StrengthMeter</span><span>Table</span><span>Time</span><span>Tinymce</span><span>Transition</span><span>Tree</span><span>Upload</span><span>Verify</span><span>VirtualScroll</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s-free-triple" data-chrome="light">
+  <div class="free-head stagger">
+    <div><span class="kicker">09 / 页面模板 · 图表 · 工程化</span><h1 class="h-1">17 个页面模板，配套图表地图与工程化</h1></div>
+    <p class="lead">src/views/dashboard · demo 页面与 build 脚本：从页面骨架、数据可视化到构建发布一应俱全。</p>
+  </div>
+  <div class="tpl-cols stagger">
+    <div class="tpl-col card">
+      <div class="tpl-head"><b>页面模板</b><span>17 个</span></div>
+      <div class="tpl-row"><span class="cat">表单页</span><b>3</b><span class="items">基础 / 分步 / 高级</span></div>
+      <div class="tpl-row"><span class="cat">详情页</span><b>2</b><span class="items">基础 / 高级</span></div>
+      <div class="tpl-row"><span class="cat">结果页</span><b>2</b><span class="items">成功 / 失败</span></div>
+      <div class="tpl-row"><span class="cat">个人页</span><b>2</b><span class="items">个人中心 / 个人设置</span></div>
+      <div class="tpl-row"><span class="cat">异常页</span><b>5</b><span class="items">403 / 404 / 500 / 网络错误 / 无数据</span></div>
+      <div class="tpl-row"><span class="cat">列表页</span><b>3</b><span class="items">卡片 / 标准 / 搜索</span></div>
+      <div class="tpl-group">
+        <div class="sub-title first">仪表盘 · 2 个</div>
+        <div class="sub-text">分析页（KPI 卡片 + 流量趋势 + 转化率雷达 + 访问来源 + 成交占比）<br>工作台（项目卡片、快捷导航、动态信息、销售雷达）</div>
+      </div>
+    </div>
+    <div class="tpl-col card">
+      <div class="tpl-head"><b>图表 · 地图 · 示例</b><span>ECharts 5.3</span></div>
+      <div class="sub-title first">ECharts 图表</div>
+      <div class="tags wrap"><span>地图</span><span>折线</span><span>饼图</span><span>雷达</span></div>
+      <div class="sub-title">地图 · 3 种</div>
+      <div class="tags wrap"><span>百度地图</span><span>高德地图</span><span>谷歌地图</span></div>
+      <div class="sub-title">其他示例</div>
+      <div class="sub-text">权限管理示例（前端 / 后台 × 页面 / 按钮权限）· 外部页面（内嵌 / 外链）· 多级菜单 · 图形编辑器（流程图）</div>
+      <div class="mini-chart">
+        <div class="mc-title">关键数量一览</div>
+        <svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid meet" role="img" aria-label="关键数量一览条形图">
+          <text class="chart-label" x="0" y="16">组件模块</text><rect class="chart-bar-accent" x="60" y="6" width="195" height="12" rx="6"></rect><text class="chart-value" x="261" y="16">37</text>
+          <text class="chart-label" x="0" y="38">表格示例</text><rect class="chart-bar-primary" x="60" y="28" width="89" height="12" rx="6"></rect><text class="chart-value" x="155" y="38">17</text>
+          <text class="chart-label" x="0" y="60">页面模板</text><rect class="chart-bar-primary" x="60" y="50" width="89" height="12" rx="6"></rect><text class="chart-value" x="155" y="60">17</text>
+          <text class="chart-label" x="0" y="82">Vite 插件</text><rect class="chart-bar-primary" x="60" y="72" width="74" height="12" rx="6"></rect><text class="chart-value" x="140" y="82">14</text>
+          <text class="chart-label" x="0" y="104">表单示例</text><rect class="chart-bar-primary" x="60" y="94" width="47" height="12" rx="6"></rect><text class="chart-value" x="113" y="104">9</text>
+        </svg>
+      </div>
+    </div>
+    <div class="tpl-col card">
+      <div class="tpl-head"><b>工程化</b><span>Vite 插件 14 个</span></div>
+      <div class="tags wrap"><span>vue</span><span>vue-jsx</span><span>mkcert（本地 HTTPS）</span><span>windicss</span><span>legacy</span><span>html</span><span>svg-icons</span><span>purge-icons</span><span>style-import</span><span>visualizer</span><span>theme</span><span>imagemin</span><span>compress</span><span>pwa</span></div>
+      <div class="sub-title">规范与提交</div>
+      <div class="sub-text">ESLint 8 · Prettier · Stylelint 14 · lint-staged · commitlint（Angular 规范）· commitizen + cz-git</div>
+      <div class="sub-title">质量</div>
+      <div class="sub-text">Jest 单元测试 · vue-tsc 类型检查 · 构建产物分析（npm run report）</div>
+      <div class="sub-title">分环境配置</div>
+      <div class="sub-text">.env / .env.development / .env.test / .env.production<br>关键变量：VITE_PORT=3100 · VITE_GLOB_API_URL · VITE_GLOB_API_URL_PREFIX=/sys</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s-close" data-chrome="split">
+  <div class="close-left">
+    <div class="manifesto stagger">
+      <div class="meta"><img src="{{IMG_LOGO}}" alt="Helio Admin Vben 图标" width="32" height="32">Helio Admin Vben · v1.7.1</div>
+      <h2>6 步启动，<br>开箱即用。</h2>
+      <div class="sub">访问 <b>http://127.0.0.1:3100</b> · 默认账号 <b>admin / admin</b></div>
+      <div class="note"><b>Helio 适配要点：</b>所有改动处均添加 Helio: 注释，方便与源项目对比、跟随上游更新；新增 src/helio 目录，固定后端菜单权限模式，请求返回体适配为 { code, data, msg }。</div>
+    </div>
+  </div>
+  <div class="close-right">
+    <div class="steps-wrap stagger">
+      <span class="kicker">快速开始 · 6 步</span>
+      <ol class="steps">
+        <li><span class="n">01</span><div><div class="t">克隆源码</div><div class="d">从 GitHub 或 Gitee 克隆 helio-admin-vue-vben</div></div></li>
+        <li><span class="n">02</span><div><div class="t">安装 Node.js 14+</div><div class="d">建议通过 nvm 安装</div></div></li>
+        <li><span class="n">03</span><div><div class="t">修改 API 地址</div><div class="d">.env.development 中的 VITE_GLOB_API_URL（单体版 / 微服务版）</div></div></li>
+        <li><span class="n">04</span><div><div class="t">安装 pnpm</div><div class="d">npm install -g pnpm</div></div></li>
+        <li><span class="n">05</span><div><div class="t">安装依赖</div><div class="d">pnpm install</div></div></li>
+        <li class="hot"><span class="n">06</span><div><div class="t">启动开发服务</div><div class="d">npm run dev → 浏览器访问 http://127.0.0.1:3100，账号 admin / admin</div></div></li>
+      </ol>
+      <div class="cta"><span>→ 立即访问 http://127.0.0.1:3100</span><small>默认账号 admin / admin</small></div>
+    </div>
+  </div>
+</section>
+
+<div class="chrome chrome-top"><span class="c-brand c-left">Helio Admin Vben <i>· 项目功能全景介绍</i></span><span class="c-right">v1.7.1 · MIT 开源协议</span></div>
+<div class="chrome chrome-bottom"><span class="c-left">组件与页面模板全景 · 面向业务开发者</span><span class="c-right" id="pageNum">01 / 10</span></div>
+<nav class="dots" aria-label="幻灯片导航">
+  <button class="active" aria-label="第 1 页"></button>
+  <button aria-label="第 2 页"></button>
+  <button aria-label="第 3 页"></button>
+  <button aria-label="第 4 页"></button>
+  <button aria-label="第 5 页"></button>
+  <button aria-label="第 6 页"></button>
+  <button aria-label="第 7 页"></button>
+  <button aria-label="第 8 页"></button>
+  <button aria-label="第 9 页"></button>
+  <button aria-label="第 10 页"></button>
+</nav>
+</div>
+
+<script>
+(function(){
+  var deck=document.getElementById('deck');
+  var slides=Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dots=Array.prototype.slice.call(document.querySelectorAll('.dots button'));
+  var pageNum=document.getElementById('pageNum');
+  var cur=0;
+  function pad(n){return (n<10?'0':'')+n;}
+  function go(n){
+    n=Math.max(0,Math.min(slides.length-1,n));
+    slides[cur].classList.remove('active');
+    cur=n;
+    slides[cur].classList.add('active');
+    for(var i=0;i<dots.length;i++){dots[i].classList.toggle('active',i===cur);}
+    pageNum.textContent=pad(cur+1)+' / '+pad(slides.length);
+    deck.setAttribute('data-chrome',slides[cur].getAttribute('data-chrome')||'light');
+  }
+  for(var i=0;i<dots.length;i++){(function(i){dots[i].addEventListener('click',function(){go(i);});})(i);}
+  function fit(){
+    var s=Math.min(window.innerWidth/1280,window.innerHeight/720);
+    deck.style.transform='translate(-50%,-50%) scale('+s+')';
+  }
+  window.addEventListener('resize',fit);
+  window.addEventListener('load',fit);
+  fit();
+  document.addEventListener('keydown',function(e){
+    switch(e.key){
+      case 'ArrowRight':case 'ArrowDown':case 'PageDown':case ' ':case 'Enter':e.preventDefault();go(cur+1);break;
+      case 'ArrowLeft':case 'ArrowUp':case 'PageUp':case 'Backspace':e.preventDefault();go(cur-1);break;
+      case 'Home':e.preventDefault();go(0);break;
+      case 'End':e.preventDefault();go(slides.length-1);break;
+    }
+  });
+  var acc=0,lock=false;
+  window.addEventListener('wheel',function(e){
+    e.preventDefault();
+    if(lock){return;}
+    acc+=e.deltaY;
+    if(Math.abs(acc)>30){go(cur+(acc>0?1:-1));acc=0;lock=true;setTimeout(function(){lock=false;},750);}
+  },{passive:false});
+  var sx=0,sy=0;
+  window.addEventListener('touchstart',function(e){var t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;},{passive:true});
+  window.addEventListener('touchend',function(e){
+    var t=e.changedTouches[0];var dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<40){return;}
+    if(Math.abs(dx)>Math.abs(dy)){go(dx<0?cur+1:cur-1);}else{go(dy<0?cur+1:cur-1);}
+  },{passive:true});
+  go(0);
+})();
+</script>
+</body>
+</html>
