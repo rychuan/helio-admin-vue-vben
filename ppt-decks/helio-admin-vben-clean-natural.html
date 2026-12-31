@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Helio Admin Vben 功能全景 · 工程化视角</title>
+<title>Helio Admin Vben 功能全景 · 自然书卷 · 工程化视角</title>
 <style>
-:root{--font-body:'Inter','Noto Sans SC',sans-serif;--font-display:Georgia,'Source Serif 4','Noto Serif SC',serif;--font-kicker:'Inter','Noto Sans SC',sans-serif;--font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--h1-size:44px;--h1-w:400;--h1-lh:1.25;--h1-ls:-0.66px;--h2-size:26px;--h2-w:400;--h3-size:20px;--h3-w:400;--lead-size:17px;--kicker-size:12px;--kicker-w:400;--kicker-ls:.12em;--metric-size:44px;--metric-w:400;--display-size:72px;--display-w:400;--display-lh:1.15;--display-ls:-1.8px;--radius-card:24px;--radius-img:12px;--radius-pill:9999px;--deck-bg:#ffffff;--page-bg:#e9e7e6}
+:root{--font-body:'Inter','Noto Sans SC',sans-serif;--font-display:Georgia,'Noto Serif SC','Songti SC',serif;--font-kicker:'Inter','Noto Sans SC',sans-serif;--font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--h1-size:50px;--h1-w:400;--h1-lh:1.05;--h1-ls:-0.02em;--h2-size:32px;--h2-w:400;--h3-size:21px;--h3-w:400;--lead-size:16px;--kicker-size:11px;--kicker-w:400;--kicker-ls:.12em;--metric-size:48px;--metric-w:400;--display-size:74px;--display-w:300;--display-lh:0.98;--display-ls:-0.02em;--radius-card:16px;--radius-img:14px;--radius-pill:9999px;--deck-bg:#fafaf8;--page-bg:#f0efec}
 
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;background:var(--page-bg)}
@@ -146,20 +146,16 @@ button{font:inherit}
 .slide.active .anim>*:nth-child(13){animation-delay:0.52s}
 .slide.active .anim>*:nth-child(14){animation-delay:0.56s}
 
-.slide{--bg:#ffffff;--ink:#17191c;--muted:#777b86;--line:#ececee;--card:#f2f2f3;--card-ink:#17191c;--card-muted:#777b86;--card-border:0;--card-shadow:none;--accent:#5d2a1a;--tag-bg:#fbe1d1;--tag-ink:#5d2a1a;--chrome:#979799;--dot:#e3e3e5}
+.slide{--bg:#fafaf8;--ink:#1a1816;--muted:#5c5650;--line:rgba(0,0,0,.08);--card:#f4f3f0;--card-ink:#1a1816;--card-muted:#5c5650;--card-border:0;--card-shadow:none;--accent:#2d4a3e;--tag-bg:rgba(45,74,62,.08);--tag-ink:#2d4a3e;--chrome:#9a928a;--dot:#d2cec8}
 .slide.s-dark{}
-#deck{--chrome-l:#979799;--dot-l:#e3e3e5;--chrome-d:#979799;--dot-d:#e3e3e5}
+#deck{--chrome-l:#9a928a;--dot-l:#d2cec8;--chrome-d:#9a928a;--dot-d:#d2cec8}
 
-.metric b{color:#17191c}
-.kicker{color:#979799}
-.shot{box-shadow:0 0 0 1px rgba(4,23,43,.05),0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1)}
-.peach{background:#fbe1d1;color:#5d2a1a;border-radius:24px;padding:18px 22px}
-.peach h3{color:#5d2a1a;font-size:20px;font-weight:400;margin-bottom:6px}
-.peach p{color:#5d2a1a;font-size:13px;line-height:1.6}
-.addr{color:#5d2a1a}
-.step .n{background:#fbe1d1;color:#5d2a1a}
-.cov-title em{font-style:italic}
-.bar-fill{background:#5d2a1a}
+.shot{border:0;box-shadow:none}
+.kicker{color:#9a928a;text-transform:uppercase}
+.cov-title em{font-style:italic;color:#2d4a3e}
+.card:hover{transform:translateY(-3px)}
+.dots button{height:2px;width:16px;border-radius:1px}
+.dots button.on{width:24px}
 
 </style>
 </head>
@@ -181,7 +177,7 @@ button{font:inherit}
 <div class="close-notes anim"><div class="card"><h3>访问与账号</h3>
 <p><span class="addr">http://127.0.0.1:3100</span></p>
 <p>默认账号 admin / admin · Node.js 14+ · 包管理 pnpm</p></div><div class="card"><h3>交付要点</h3><p>npm run build 产出 dist；build:test 使用 .env.test；report 生成包体积分析</p></div><div class="card"><h3>默认账号</h3><p>admin / admin；本地开发端口 3100，Node.js 14+</p></div></div></div></section>
-<div class="chrome-bottom"><span>工程化视角 · helio-admin-vue-vben</span><span id="pageNum">1 / 10</span></div>
+<div class="chrome-bottom"><span>自然书卷 · 工程化视角 · helio-admin-vue-vben</span><span id="pageNum">1 / 10</span></div>
 <div class="dots"><button type="button" aria-label="第 1 页"></button><button type="button" aria-label="第 2 页"></button><button type="button" aria-label="第 3 页"></button><button type="button" aria-label="第 4 页"></button><button type="button" aria-label="第 5 页"></button><button type="button" aria-label="第 6 页"></button><button type="button" aria-label="第 7 页"></button><button type="button" aria-label="第 8 页"></button><button type="button" aria-label="第 9 页"></button><button type="button" aria-label="第 10 页"></button></div>
 </div>
 <script>
